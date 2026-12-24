@@ -19,77 +19,81 @@ struct SettingsView: View {
                         .foregroundStyle(Color.accentColor)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("QuickCapture").font(.title2.bold())
-                        Text("Clipboard first. Save second.").foregroundStyle(.secondary)
+                        Text(L("Clipboard first. Save second.")).foregroundStyle(.secondary)
                     }
                     Spacer()
+                    // Always visible, including during the required first setup.
+                    Picker(L("Language"), selection: $settings.language) {
+                        ForEach(AppLanguage.allCases) { Text($0.label).tag($0) }
+                    }.labelsHidden().frame(width: 170)
                 }
                 if settings.showShortcutGuide || !settings.shortcutSetupCompleted {
                     shortcutSetupGuide
                 }
                 if settings.shortcutSetupCompleted {
-                GroupBox("Output") {
+                GroupBox(L("Output")) {
                     VStack(alignment: .leading, spacing: 12) {
-                        Toggle("Copy to clipboard", isOn: $settings.copyToClipboard)
-                        Toggle("Save to disk", isOn: $settings.saveToDisk)
+                        Toggle(L("Copy to clipboard"), isOn: $settings.copyToClipboard)
+                        Toggle(L("Save to disk"), isOn: $settings.saveToDisk)
                         if !settings.copyToClipboard && !settings.saveToDisk {
-                            Text("Enable at least one output.").foregroundStyle(.red)
+                            Text(L("Enable at least one output.")).foregroundStyle(.red)
                         }
                         Divider()
                         HStack {
-                            Text("File format")
+                            Text(L("File format"))
                             Spacer()
-                            Picker("File format", selection: $settings.format) {
+                            Picker(L("File format"), selection: $settings.format) {
                                 ForEach(ImageFormat.allCases) { Text($0.rawValue).tag($0) }
                             }.labelsHidden().frame(width: 130)
                         }
                         if settings.format == .jpeg {
                             HStack {
-                                Text("JPEG quality")
+                                Text(L("JPEG quality"))
                                 Slider(value: $settings.jpegQuality, in: 0.1...1, step: 0.05)
-                                    .accessibilityLabel("JPEG quality")
+                                    .accessibilityLabel(L("JPEG quality"))
                                 Text("\(Int((settings.jpegQuality * 100).rounded()))%")
                                     .monospacedDigit().frame(width: 45, alignment: .trailing)
                             }
                         }
                         HStack {
                             VStack(alignment: .leading, spacing: 3) {
-                                Text("Destination")
+                                Text(L("Destination"))
                                 Text(settings.folderPath).font(.caption).foregroundStyle(.secondary)
                                     .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
                             }
                             Spacer()
-                            Button("Choose…", action: chooseFolder)
+                            Button(L("Choose…"), action: chooseFolder)
                         }
                     }.padding(8)
                 }
-                GroupBox("Global keyboard shortcuts") {
+                GroupBox(L("Global keyboard shortcuts")) {
                     VStack(alignment: .leading, spacing: 10) {
                         shortcutRow(mode: .fullScreen, hotkey: $settings.fullHotkey)
                         shortcutRow(mode: .region, hotkey: $settings.areaHotkey)
                         shortcutRow(mode: .window, hotkey: $settings.windowHotkey)
                         Divider()
-                        Text("For ⌘⇧3 and ⌘⇧4, disable the conflicting Apple shortcuts in System Settings → Keyboard → Keyboard Shortcuts → Screenshots.")
+                        Text(L("For ⌘⇧3 and ⌘⇧4, disable the conflicting Apple shortcuts in System Settings → Keyboard → Keyboard Shortcuts → Screenshots."))
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         HStack {
-                            Button("Retry registration") { settings.onHotkeysChanged?() }
-                            Button("Setup guide") { settings.showShortcutGuide = true }
+                            Button(L("Retry registration")) { settings.onHotkeysChanged?() }
+                            Button(L("Setup guide")) { settings.showShortcutGuide = true }
                         }
                     }.padding(8)
                 }
-                GroupBox("General") {
+                GroupBox(L("General")) {
                     VStack(alignment: .leading, spacing: 9) {
-                        Toggle("Notify when a file is saved", isOn: $settings.notify)
+                        Toggle(L("Notify when a file is saved"), isOn: $settings.notify)
                             .onChange(of: settings.notify) { enabled in
                                 if enabled {
                                     UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
                                 }
                             }
-                        Toggle("Launch at login", isOn: Binding(
+                        Toggle(L("Launch at login"), isOn: Binding(
                             get: { loginStatus == .enabled || loginStatus == .requiresApproval },
                             set: { updateLoginItem($0) }
                         ))
                         if loginStatus == .requiresApproval {
-                            Text("Approve QuickCapture in System Settings → General → Login Items.")
+                            Text(L("Approve QuickCapture in System Settings → General → Login Items."))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         if let loginError {
@@ -97,14 +101,14 @@ struct SettingsView: View {
                         }
                         Divider()
                         HStack {
-                            Label(permissionGranted ? "Screen recording allowed" : "Screen recording permission needed",
+                            Label(permissionGranted ? L("Screen recording allowed") : L("Screen recording permission needed"),
                                   systemImage: permissionGranted ? "checkmark.circle" : "exclamationmark.triangle")
                                 .foregroundStyle(permissionGranted ? Color.secondary : Color.orange)
                             Spacer()
-                            Button("Request access") {
+                            Button(L("Request access")) {
                                 permissionGranted = CGRequestScreenCaptureAccess()
                             }
-                            Button("Refresh") { permissionGranted = CGPreflightScreenCaptureAccess() }
+                            Button(L("Refresh")) { permissionGranted = CGPreflightScreenCaptureAccess() }
                         }
                     }.padding(8)
                 }
@@ -130,26 +134,26 @@ struct SettingsView: View {
     private var shortcutSetupGuide: some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 16) {
-                Label("Required: disable Apple’s screenshot shortcuts", systemImage: "exclamationmark.triangle.fill")
+                Label(L("Required: disable Apple’s screenshot shortcuts"), systemImage: "exclamationmark.triangle.fill")
                     .font(.headline)
                     .foregroundStyle(Color.orange)
 
-                Text("QuickCapture will not work reliably while the native macOS screenshot shortcuts ⌘⇧3 and ⌘⇧4 remain enabled. macOS can intercept your keypress, save a file itself, and leave the previous image or text in your clipboard.")
+                Text(L("QuickCapture will not work reliably while the native macOS screenshot shortcuts ⌘⇧3 and ⌘⇧4 remain enabled. macOS can intercept your keypress, save a file itself, and leave the previous image or text in your clipboard."))
                     .fixedSize(horizontal: false, vertical: true)
                     .fontWeight(.medium)
-                Text("You must disable the two conflicting Apple shortcuts before continuing. QuickCapture never modifies system preferences itself. If you do not want to make this change, cancel installation.")
+                Text(L("You must disable the two conflicting Apple shortcuts before continuing. QuickCapture never modifies system preferences itself. If you do not want to make this change, cancel installation."))
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(.secondary)
 
                 Divider()
-                Text("Disable the two conflicting shortcuts").font(.subheadline.bold())
-                Text("System Settings → Keyboard → Keyboard Shortcuts → Screenshots")
+                Text(L("Disable the two conflicting shortcuts")).font(.subheadline.bold())
+                Text(L("System Settings → Keyboard → Keyboard Shortcuts → Screenshots"))
                     .fixedSize(horizontal: false, vertical: true)
-                nativeShortcutRow("Save a picture of the screen as a file", keys: "⌘⇧3", mode: .fullScreen)
-                nativeShortcutRow("Save a picture of the selected area as a file", keys: "⌘⇧4", mode: .region)
-                Button("Open Keyboard Settings…", action: openKeyboardSettings)
+                nativeShortcutRow(L("Save a picture of the screen as a file"), keys: "⌘⇧3", mode: .fullScreen)
+                nativeShortcutRow(L("Save a picture of the selected area as a file"), keys: "⌘⇧4", mode: .region)
+                Button(L("Open Keyboard Settings…"), action: openKeyboardSettings)
                     .buttonStyle(.borderedProminent)
-                Text("Leave the Control-key clipboard shortcuts and Screenshot toolbar enabled.")
+                Text(L("Leave the Control-key clipboard shortcuts and Screenshot toolbar enabled."))
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -158,22 +162,22 @@ struct SettingsView: View {
                     Text(setupStatus).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button("Check again") { settings.refreshNativeShortcuts() }
+                    Button(L("Check again")) { settings.refreshNativeShortcuts() }
                 }
                 HStack {
                     if settings.shortcutSetupCompleted {
-                        Button("Close guide") { settings.showShortcutGuide = false }
+                        Button(L("Close guide")) { settings.showShortcutGuide = false }
                     } else {
-                        Button("Cancel installation", role: .cancel) { NSApp.terminate(nil) }
+                        Button(L("Cancel installation"), role: .cancel) { NSApp.terminate(nil) }
                     }
                     Spacer()
                     if !settings.shortcutSetupCompleted {
-                        Button("Continue") { settings.finishShortcutSetup() }
+                        Button(L("Continue")) { settings.finishShortcutSetup() }
                             .buttonStyle(.borderedProminent)
                             .disabled(!settings.canFinishShortcutSetup)
                     }
                 }
-                Text("You can restore Apple’s shortcuts later by quitting QuickCapture and re-enabling those two save-to-file actions.")
+                Text(L("You can restore Apple’s shortcuts later by quitting QuickCapture and re-enabling those two save-to-file actions."))
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -183,11 +187,11 @@ struct SettingsView: View {
 
     private var setupStatus: String {
         guard let conflicts = settings.nativeConflicts else {
-            return "macOS did not report the state of these shortcuts. Continue only after disabling both."
+            return L("macOS did not report the state of these shortcuts. Continue only after disabling both.")
         }
         return conflicts.isEmpty
-            ? "Both Apple shortcuts are disabled. QuickCapture is ready."
-            : "At least one Apple shortcut is still enabled. Disable it, then return to this window."
+            ? L("Both Apple shortcuts are disabled. QuickCapture is ready.")
+            : L("At least one Apple shortcut is still enabled. Disable it, then return to this window.")
     }
 
     private func nativeShortcutRow(_ title: String, keys: String, mode: CaptureMode) -> some View {
@@ -195,7 +199,7 @@ struct SettingsView: View {
         return HStack {
             Image(systemName: disabled ? "checkmark.circle.fill" : "circle")
                 .foregroundStyle(disabled ? Color.green : Color.secondary)
-                .accessibilityLabel(disabled ? "Disabled" : "Not confirmed as disabled")
+                .accessibilityLabel(disabled ? L("Disabled") : L("Not confirmed as disabled"))
             Text(title)
             Spacer()
             Text(keys).font(.system(.body, design: .monospaced))
@@ -217,10 +221,10 @@ struct SettingsView: View {
             HStack {
                 Toggle(mode.title, isOn: hotkey.enabled)
                 Spacer()
-                Picker("Modifiers", selection: hotkey.modifiers) {
+                Picker(L("Modifiers"), selection: hotkey.modifiers) {
                     ForEach(ModifierChoice.allCases) { Text($0.label).tag($0) }
                 }.labelsHidden().frame(width: 95)
-                Picker("Key", selection: hotkey.key) {
+                Picker(L("Key"), selection: hotkey.key) {
                     ForEach(KeyChoice.allCases) { Text($0.rawValue).tag($0) }
                 }.labelsHidden().frame(width: 75)
             }
@@ -237,7 +241,7 @@ struct SettingsView: View {
         panel.canCreateDirectories = true
         panel.allowsMultipleSelection = false
         panel.directoryURL = settings.options.folder
-        panel.prompt = "Choose"
+        panel.prompt = L("Choose")
         if panel.runModal() == .OK, let url = panel.url { settings.folderPath = url.path }
     }
 

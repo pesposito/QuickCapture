@@ -32,6 +32,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         hotkeys.onCapture = { [weak self] mode in self?.startCapture(mode) }
         settings.onHotkeysChanged = { [weak self] in self?.registerHotkeys() }
+        settings.onLanguageChanged = { [weak self] in
+            self?.settingsWindow?.title = L("QuickCapture Settings")
+        }
         capture.onEvent = { [weak self] event, options in self?.handle(event, options: options) }
         registerHotkeys()
 
@@ -59,9 +62,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func menuWillOpen(_ menu: NSMenu) {
         menu.removeAllItems()
         if !settings.shortcutSetupCompleted {
-            _ = add(menu, "Complete required shortcut setup…", #selector(showShortcutSetup))
+            _ = add(menu, L("Complete required shortcut setup…"), #selector(showShortcutSetup))
             menu.addItem(.separator())
-            _ = add(menu, "Cancel Installation", #selector(quit))
+            _ = add(menu, L("Cancel Installation"), #selector(quit))
             return
         }
         for mode in CaptureMode.allCases {
@@ -76,23 +79,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             menu.addItem(item)
         }
         menu.addItem(.separator())
-        let copy = add(menu, "Copy to Clipboard", #selector(toggleCopy))
+        let copy = add(menu, L("Copy to Clipboard"), #selector(toggleCopy))
         copy.state = settings.copyToClipboard ? .on : .off
-        let save = add(menu, "Save to Disk", #selector(toggleSave))
+        let save = add(menu, L("Save to Disk"), #selector(toggleSave))
         save.state = settings.saveToDisk ? .on : .off
         menu.addItem(.separator())
         let status = add(menu, settings.status, nil)
         status.isEnabled = false
         if !settings.hotkeyErrors.isEmpty {
-            let item = add(menu, "Shortcut conflict — open Settings…", #selector(showSettings))
+            let item = add(menu, L("Shortcut conflict — open Settings…"), #selector(showSettings))
             item.image = NSImage(systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
         }
-        _ = add(menu, "Open Screenshot Folder", #selector(openFolder))
+        _ = add(menu, L("Open Screenshot Folder"), #selector(openFolder))
         menu.addItem(.separator())
-        _ = add(menu, "Shortcut Setup…", #selector(showShortcutSetup))
-        _ = add(menu, "Settings…", #selector(showSettings))
-        _ = add(menu, "About QuickCapture", #selector(about))
-        _ = add(menu, "Quit QuickCapture", #selector(quit))
+        _ = add(menu, L("Shortcut Setup…"), #selector(showShortcutSetup))
+        _ = add(menu, L("Settings…"), #selector(showSettings))
+        _ = add(menu, L("About QuickCapture"), #selector(about))
+        _ = add(menu, L("Quit QuickCapture"), #selector(quit))
     }
 
     @discardableResult
@@ -121,7 +124,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if settingsWindow == nil {
             let controller = NSHostingController(rootView: SettingsView(settings: settings))
             let window = NSWindow(contentViewController: controller)
-            window.title = "QuickCapture Settings"
+            window.title = L("QuickCapture Settings")
             window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
             window.setContentSize(NSSize(width: 570, height: 720))
             window.minSize = NSSize(width: 530, height: 630)
@@ -137,10 +140,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         guard !settings.shortcutSetupCompleted else { return true }
         let alert = NSAlert()
-        alert.messageText = "Cancel QuickCapture installation?"
-        alert.informativeText = "Setup is required. QuickCapture will quit without enabling capture. You can reopen it to try again."
-        alert.addButton(withTitle: "Continue setup")
-        alert.addButton(withTitle: "Cancel installation")
+        alert.messageText = L("Cancel QuickCapture installation?")
+        alert.informativeText = L("Setup is required. QuickCapture will quit without enabling capture. You can reopen it to try again.")
+        alert.addButton(withTitle: L("Continue setup"))
+        alert.addButton(withTitle: L("Cancel installation"))
         if alert.runModal() == .alertSecondButtonReturn { NSApp.terminate(nil) }
         return false
     }
@@ -157,7 +160,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         NSApp.activate(ignoringOtherApps: true)
         NSApp.orderFrontStandardAboutPanel(options: [
             .applicationName: "QuickCapture",
-            .credits: NSAttributedString(string: "Clipboard first. Save second.\nOpen source • MIT")
+            .credits: NSAttributedString(string: L("Clipboard first. Save second.") + "\n" + L("Open source • MIT"))
         ])
     }
 
@@ -165,14 +168,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private func handle(_ event: CaptureService.Event, options: CaptureOptions) {
         switch event {
-        case .capturing: settings.status = "Capturing…"
-        case .cancelled: settings.status = "Capture cancelled"
-        case .copied: settings.status = options.save ? "Copied · saving…" : "Copied to clipboard"
+        case .capturing: settings.status = L("Capturing…")
+        case .cancelled: settings.status = L("Capture cancelled")
+        case .copied: settings.status = options.save ? L("Copied · saving…") : L("Copied to clipboard")
         case .saved(let url):
-            settings.status = "Saved: " + url.lastPathComponent
+            settings.status = L("Saved: %@", url.lastPathComponent)
             if options.notifications {
                 let content = UNMutableNotificationContent()
-                content.title = "Screenshot saved"
+                content.title = L("Screenshot saved")
                 content.body = url.lastPathComponent
                 let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
                 UNUserNotificationCenter.current().add(request) { _ in }

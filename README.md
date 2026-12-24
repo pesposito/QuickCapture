@@ -1,10 +1,125 @@
 # QuickCapture
 
+> 🇬🇧 **English version: [click here to jump to it](#english)**, or scroll down below the French text.
+
+**Le presse-papiers d’abord. L’enregistrement ensuite.**
+
+QuickCapture est une petite application native pour la barre de menus de macOS. Elle capture une zone, une fenêtre ou l’écran principal, copie immédiatement l’image avec l’outil de capture d’Apple, puis l’enregistre si vous le souhaitez en arrière-plan.
+
+**Version 0.1.4 — interface en français et en anglais.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
+
+## Téléchargement
+
+[Télécharger QuickCapture pour macOS](https://github.com/pesposito/QuickCapture/releases)
+
+Ouvrez le fichier DMG et glissez QuickCapture dans le dossier Applications.
+Xcode n’est pas nécessaire.
+
+## Configuration requise
+
+| Plateforme | État |
+|---|---|
+| macOS 27.0.1 Golden Gate | Fonctions de capture principales testées |
+| macOS 13 Ventura et versions ultérieures | Ciblé, pas entièrement testé |
+| Apple Silicon | Fonctions de capture principales testées |
+| Intel | Pris en charge par la compilation universelle, non testé |
+
+L’application est actuellement distribuée en pre-release.
+Depuis la version 0.1.3, les versions publiées sont signées avec un certificat Developer ID et notarisées par Apple.
+La liste complète des tests de [TESTING.md](TESTING.md) (en anglais), y compris la première installation sur un Mac vierge, n’a pas encore été entièrement validée.
+
+## Premier lancement
+
+QuickCapture utilise ⌘⇧3 et ⌘⇧4. Il faut donc désactiver les deux raccourcis d’Apple qui utilisent les mêmes touches, sinon macOS peut les intercepter et laisser l’ancien contenu dans le presse-papiers. Cette étape est obligatoire.
+
+1. Cliquez sur **Ouvrir les réglages du clavier…**, puis allez dans Raccourcis clavier → Captures d’écran.
+2. Désactivez les deux actions qui enregistrent l’écran entier (⌘⇧3) et une zone sélectionnée (⌘⇧4) dans un fichier. Laissez activés les raccourcis avec la touche Contrôle et la barre d’outils de capture.
+3. Revenez dans QuickCapture. L’app lit l’état des deux raccourcis, sans rien modifier, et affiche une coche verte pour chaque raccourci désactivé.
+4. Cliquez sur **Continuer**. Le bouton reste indisponible tant que macOS signale un des deux raccourcis comme actif. Si macOS ne fournit pas l’information, QuickCapture l’indique et vous laisse confirmer.
+5. À la première capture, autorisez l’enregistrement de l’écran dans Réglages Système → Confidentialité et sécurité, puis quittez et relancez l’app si nécessaire.
+
+Si vous refusez, **Annuler l’installation** quitte l’app sans rien activer. QuickCapture ne modifie jamais les réglages du système. Pour retrouver le comportement d’Apple, quittez QuickCapture et réactivez les deux raccourcis.
+
+Si une ancienne action de dossier Automator copie vos captures dans le presse-papiers, détachez-la d’abord de son dossier : une copie tardive pourrait remplacer un contenu plus récent.
+
+## Langue
+
+QuickCapture est disponible en français et en anglais. Par défaut, l’app suit la langue du système, et utilise l’anglais si cette langue n’est pas disponible. Le menu en haut de la fenêtre des réglages permet de choisir une autre langue, sans relancer l’app. Les fenêtres propres à macOS, comme le choix d’un dossier, restent dans la langue du système.
+
+## Fonctionnalités
+
+- Sélection native d’une zone ou d’une fenêtre, et capture de l’écran principal **uniquement** pour le plein écran.
+- Copie prioritaire dans le presse-papiers ; l’enregistrement JPEG ou PNG se fait séparément.
+- Copie seule, enregistrement seul, ou les deux.
+- Format, qualité JPEG et dossier de destination configurables. Le dossier par défaut est `~/Screenshot` s’il existe, sinon `~/Pictures/QuickCapture`.
+- Raccourcis globaux personnalisables (chiffres et F1 à F12), avec détection des conflits. Aucune écoute du clavier ni surveillance du presse-papiers.
+- Notifications et lancement à l’ouverture de session facultatifs.
+
+Pendant la sélection d’une zone, la barre d’espace permet de choisir une fenêtre. Rouvrir le guide de configuration conserve vos raccourcis personnalisés. La vignette flottante de macOS n’est pas reproduite.
+
+## Confidentialité
+
+QuickCapture n’établit aucune connexion réseau et ne collecte aucune donnée. Les captures passent par le presse-papiers standard de macOS : les autres apps peuvent les lire comme tout contenu copié. Si Handoff est activé, le presse-papiers universel de macOS peut aussi les rendre disponibles sur vos appareils Apple à proximité. Pour l’éviter, désactivez Handoff dans Réglages Système, ou désactivez **Copier dans le presse-papiers** dans QuickCapture et enregistrez uniquement sur le disque.
+
+## L’enregistrement de l’écran est activé mais toujours demandé
+
+Les compilations locales utilisent une signature ad hoc, qui change à chaque fois, tout comme l’ancienne version 0.1.2. macOS peut donc afficher QuickCapture comme autorisé alors que l’autorisation appartient à une autre version. Quittez QuickCapture, réinitialisez l’autorisation, puis rouvrez l’app et autorisez-la de nouveau :
+
+```bash
+tccutil reset ScreenCapture org.quickcapture.app
+```
+
+## Fonctionnement et limites
+
+L’app lance `/usr/sbin/screencapture -c`, qui écrit lui-même l’image dans le presse-papiers. QuickCapture vérifie ensuite que le presse-papiers a changé, récupère l’image et l’enregistre en arrière-plan. Vous pouvez donc coller pendant l’enregistrement. Lorsque la copie est désactivée, un fichier PNG temporaire est utilisé, puis supprimé.
+
+macOS ne permet pas de prouver que l’image du presse-papiers vient bien de la capture : si une autre app le modifie exactement au même moment, le fichier enregistré peut être incorrect ou absent. Le comportement avec plusieurs écrans reste à tester.
+
+## Compiler le projet
+
+Avec Xcode 15 ou une version ultérieure, depuis le Terminal :
+
+```bash
+xcodebuild -project QuickCapture.xcodeproj -scheme QuickCapture -configuration Debug -derivedDataPath ./DerivedData build
+open ./DerivedData/Build/Products/Debug/QuickCapture.app
+```
+
+Vous pouvez aussi ouvrir `QuickCapture.xcodeproj` dans Xcode, choisir le schéma **QuickCapture** et lancer l’app avec ⌘R. Elle apparaît dans la barre de menus, pas dans le Dock.
+
+### Script de publication
+
+Il faut un certificat Developer ID Application dans le trousseau et des identifiants de notarisation enregistrés sous le profil `QuickCapture` (`xcrun notarytool store-credentials "QuickCapture"`). Signez uniquement avec vos propres identifiants.
+
+```bash
+./scripts/release.sh
+```
+
+Le script compile l’app universelle, la signe, la fait notariser et la vérifie, puis crée le DMG et son empreinte SHA-256 dans `build/release`. Il ne publie rien. `./scripts/release.sh --test` crée un DMG local avec une signature ad hoc, à ne pas distribuer.
+
+### Organisation du code
+
+- `AppDelegate.swift` : barre de menus, cycle de vie et actions de capture.
+- `CaptureService.swift` : capture native, lecture du presse-papiers et enregistrement asynchrone.
+- `ImageWriter.swift` : conversion et écriture des fichiers.
+- `Hotkeys.swift` : raccourcis globaux et détection des conflits.
+- `Settings.swift`, `SettingsView.swift` : préférences et interface.
+- `Localization.swift`, `fr.lproj`, `en.lproj` : langues.
+
+Pour ajouter une langue, copiez `en.lproj`, traduisez les textes, ajoutez le fichier au projet Xcode et complétez `AppLanguage`.
+
+Licence MIT.
+
+---
+
+# English
+
+> 🇫🇷 **Version française : [revenir en haut de la page](#quickcapture)**
+
 **Clipboard first. Save second.**
 
 A small, native macOS menu bar app that extends the usual screenshot workflow: capture an area, window or the main display, copy immediately using Apple's own capture utility, then optionally save the captured image in the background.
 
-**Version 0.1.3 — simpler first-launch setup: Apple shortcut conflicts are detected automatically.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
+**Version 0.1.4 — French and English interface.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
 
 ## Download
 
@@ -23,7 +138,7 @@ No Xcode installation is required.
 | Intel | Supported by universal build, not tested |
 
 This application is currently distributed as a pre-release.
-Version 0.1.2 is not notarized by Apple and may trigger Gatekeeper warnings. The release script used from 0.1.3 signs the app with a Developer ID certificate and has it notarized by Apple.
+Since version 0.1.3, published releases are signed with a Developer ID certificate and notarized by Apple.
 The complete checklist in [TESTING.md](TESTING.md), including first installation on a clean Mac, has not been fully validated yet.
 
 ## Privacy
@@ -47,7 +162,7 @@ open ./DerivedData/Build/Products/Debug/QuickCapture.app
 
 ### Screen Recording is enabled but still requested
 
-Version 0.1.2 and local builds use an ad-hoc signature, which changes with every build. macOS can therefore keep showing QuickCapture as allowed while the permission belongs to a previous version. Quit QuickCapture, reset the permission, then reopen the app and allow it again:
+Local builds use an ad-hoc signature, which changes with every build, as did the older version 0.1.2. macOS can therefore keep showing QuickCapture as allowed while the permission belongs to a previous version. Quit QuickCapture, reset the permission, then reopen the app and allow it again:
 
 ```bash
 tccutil reset ScreenCapture org.quickcapture.app
@@ -69,6 +184,10 @@ No system preference domain is modified programmatically; only the user changes 
 After setup you can still customize modifiers and keys in Settings. Reopening the setup guide keeps your customized shortcuts. Region capture also accepts Space to select a window. An independent window shortcut is optional (off by default). Reopening the running app requests the Settings window.
 
 The system's floating thumbnail is not reproduced by QuickCapture.
+
+## Language
+
+QuickCapture is available in French and English. By default it follows the system language, falling back to English. The menu at the top of the Settings window selects another language without relaunching. Windows provided by macOS itself, such as the folder chooser, stay in the system language.
 
 ## Features
 
@@ -114,5 +233,8 @@ It builds the universal app, signs, notarizes and verifies it, then creates the 
 - `ImageWriter.swift` — format conversion and output file writing.
 - `Hotkeys.swift` — Carbon global hotkey manager.
 - `Settings.swift`, `SettingsView.swift` — preferences and controls.
+- `Localization.swift`, `fr.lproj`, `en.lproj` — languages.
+
+To add a language, copy `en.lproj`, translate the texts, add the file to the Xcode project and extend `AppLanguage`.
 
 MIT license.

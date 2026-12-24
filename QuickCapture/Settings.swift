@@ -7,9 +7,9 @@ enum CaptureMode: UInt32, CaseIterable {
 
     var title: String {
         switch self {
-        case .fullScreen: return "Capture Main Display"
-        case .region: return "Capture Area"
-        case .window: return "Capture Window"
+        case .fullScreen: return L("Capture Main Display")
+        case .region: return L("Capture Area")
+        case .window: return L("Capture Window")
         }
     }
 
@@ -103,6 +103,18 @@ struct CaptureOptions {
 final class Settings: ObservableObject {
     private let defaults: UserDefaults
     var onHotkeysChanged: (() -> Void)?
+    var onLanguageChanged: (() -> Void)?
+
+    @Published var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: "language")
+            L10n.use(language)
+            status = L("Ready")
+            // Rebuild the messages already displayed in the previous language.
+            onHotkeysChanged?()
+            onLanguageChanged?()
+        }
+    }
 
     @Published var copyToClipboard: Bool { didSet { defaults.set(copyToClipboard, forKey: "copy") } }
     @Published var saveToDisk: Bool { didSet { defaults.set(saveToDisk, forKey: "save") } }
@@ -115,7 +127,7 @@ final class Settings: ObservableObject {
     @Published var windowHotkey: Hotkey { didSet { saveHotkey(windowHotkey, "windowHotkey") } }
 
     @Published var hotkeyErrors: [CaptureMode: String] = [:]
-    @Published var status = "Ready"
+    @Published var status = ""
     @Published var showShortcutGuide = false
     @Published private(set) var shortcutSetupCompleted = false
     /// Apple shortcuts still enabled; nil when macOS cannot tell us.
@@ -148,6 +160,9 @@ final class Settings: ObservableObject {
             "copy": true, "save": true, "folder": fallback.path,
             "format": "JPEG", "jpegQuality": 1.0, "notify": false
         ])
+        let savedLanguage = AppLanguage(rawValue: defaults.string(forKey: "language") ?? "") ?? .system
+        L10n.use(savedLanguage)
+        language = savedLanguage
         copyToClipboard = defaults.bool(forKey: "copy")
         saveToDisk = defaults.bool(forKey: "save")
         folderPath = defaults.string(forKey: "folder") ?? fallback.path
@@ -163,6 +178,7 @@ final class Settings: ObservableObject {
         areaHotkey = load("areaHotkey", fallback: Hotkey(modifiers: .commandShift, key: .four))
         windowHotkey = load("windowHotkey", fallback: Hotkey(enabled: false, modifiers: .commandOptionShift, key: .four))
         shortcutSetupCompleted = defaults.bool(forKey: "requiredShortcutSetupCompleted")
+        status = L("Ready")
     }
 
     private func saveHotkey(_ value: Hotkey, _ key: String) {

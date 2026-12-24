@@ -73,14 +73,14 @@ final class CaptureService {
             // Escape leaves the previous clipboard untouched. Do not save an old image.
             guard pasteboard.changeCount != previousChange else {
                 if mode == .fullScreen {
-                    onEvent?(.failed(CaptureError.captureFailed("No new clipboard image (exit \(status)). Check screen recording permission.")), options)
+                    onEvent?(.failed(CaptureError.captureFailed(L("No new clipboard image (exit %d). Check screen recording permission.", status))), options)
                 } else {
                     onEvent?(.cancelled, options)
                 }
                 return
             }
             guard status == 0 else {
-                onEvent?(.failed(CaptureError.captureFailed("Screen capture exited with status \(status).")), options)
+                onEvent?(.failed(CaptureError.captureFailed(L("Screen capture exited with status %d.", status))), options)
                 return
             }
             let initialCount = pasteboard.changeCount
@@ -98,12 +98,12 @@ final class CaptureService {
         } else {
             guard let temporary, let data = try? Data(contentsOf: temporary), !data.isEmpty else {
                 if mode == .fullScreen {
-                    onEvent?(.failed(CaptureError.captureFailed("No screenshot file was created (exit \(status)).")), options)
+                    onEvent?(.failed(CaptureError.captureFailed(L("No screenshot file was created (exit %d).", status))), options)
                 } else { onEvent?(.cancelled, options) }
                 return
             }
             guard status == 0 else {
-                onEvent?(.failed(CaptureError.captureFailed("Screen capture exited with status \(status).")), options)
+                onEvent?(.failed(CaptureError.captureFailed(L("Screen capture exited with status %d.", status))), options)
                 return
             }
             bytes = data

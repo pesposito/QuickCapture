@@ -45,11 +45,11 @@ final class HotkeyManager {
             guard hotkey.enabled else { continue }
             let label = hotkey.label
             guard handlerStatus == noErr else {
-                errors[mode] = "Hotkey handler failed (\(handlerStatus))."
+                errors[mode] = L("Hotkey handler failed (%d).", handlerStatus)
                 continue
             }
             guard used.insert(label).inserted else {
-                errors[mode] = "\(label) is already assigned in QuickCapture."
+                errors[mode] = L("%@ is already assigned in QuickCapture.", label)
                 continue
             }
             let id = EventHotKeyID(signature: signature, id: mode.rawValue)
@@ -59,7 +59,7 @@ final class HotkeyManager {
             if status == noErr, let reference {
                 references.append(reference)
             } else {
-                errors[mode] = "\(label) unavailable (\(status)). Disable conflicting system shortcuts or choose another."
+                errors[mode] = L("%@ unavailable (%d). Disable conflicting system shortcuts or choose another.", label, status)
             }
         }
         return errors

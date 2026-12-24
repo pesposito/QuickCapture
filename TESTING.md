@@ -10,6 +10,8 @@ Status: partially executed. The core capture workflow (menu and global shortcuts
 | Setup conflict | Keep one, then both, Apple file-only shortcuts enabled | No green check for an enabled shortcut; Continue unavailable |
 | Setup cancel | Choose Cancel installation or close setup and confirm | App quits, setup remains incomplete, no normal settings or capture, reopening returns to mandatory guide |
 | Upgrade/reopen | Launch the new version over existing 0.1.0 or 0.1.1 settings, complete required setup, reopen running app; repeat over completed 0.1.2 settings | Guide required once from 0.1.0 or 0.1.1 and not shown again from 0.1.2; preferences retained, Settings opens on application reopen |
+| Language, automatic | Launch with macOS in French, then English, then another language, with **System language** selected | French, English, then English as fallback; setup guide, menu, Settings and errors all follow |
+| Language, manual | Switch language in Settings, including during first setup; quit and reopen | Window and menu change immediately; choice kept after relaunch |
 | Access | Request Screen Recording, approve if needed, quit/relaunch | Capture permitted; errors are visible |
 | Region | Choose Capture Area in the menu, select visible region | Selected pixels copied; JPG created in the chosen folder |
 | Clipboard first | Capture a large region and immediately press ⌘V in Notes or Preview | Paste works independently of disk encoding |
