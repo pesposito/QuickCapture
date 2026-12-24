@@ -1,3 +1,5 @@
+<img src="docs/images/icon.png" alt="QuickCapture" width="128">
+
 # QuickCapture
 
 > 🇬🇧 **English version: [click here to jump to it](#english)**, or scroll down below the French text.
@@ -6,7 +8,7 @@
 
 QuickCapture est une petite application native pour la barre de menus de macOS. Elle capture une zone, une fenêtre ou l’écran principal, copie immédiatement l’image avec l’outil de capture d’Apple, puis l’enregistre si vous le souhaitez en arrière-plan.
 
-**Version 0.1.5 — vignette après la capture.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
+**Version 0.1.6 — nouvelle icône.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
 
 ## Pourquoi QuickCapture ?
 
@@ -136,7 +138,7 @@ Licence MIT.
 
 A small, native macOS menu bar app that extends the usual screenshot workflow: capture an area, window or the main display, copy immediately using Apple's own capture utility, then optionally save the captured image in the background.
 
-**Version 0.1.5 — thumbnail after each capture.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
+**Version 0.1.6 — new app icon.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
 
 ## Why QuickCapture?
 
