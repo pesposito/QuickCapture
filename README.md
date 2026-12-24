@@ -83,6 +83,28 @@ QuickCapture est disponible en français et en anglais. Par défaut, l’app sui
 
 Pendant la sélection d’une zone, la barre d’espace permet de choisir une fenêtre. Rouvrir le guide de configuration conserve vos raccourcis personnalisés.
 
+## Questions fréquentes
+
+### Comment enregistrer et copier une capture d’écran en même temps sur Mac ?
+
+macOS ne le permet pas avec un seul raccourci : ⌘⇧4 enregistre un fichier, ⌃⌘⇧4 copie dans le presse-papiers. QuickCapture fait les deux d’un coup avec ⌘⇧3 et ⌘⇧4. Faites votre capture, collez-la avec ⌘V, et retrouvez aussi le fichier dans votre dossier.
+
+### Comment avoir le même fonctionnement que sous Windows ?
+
+Sous Windows 11, une capture faite avec Windows + Maj + S est copiée et enregistrée. QuickCapture reproduit ce fonctionnement sur Mac, en gardant les raccourcis habituels d’Apple.
+
+### Pourquoi l’ancienne image se colle-t-elle au lieu de la nouvelle ?
+
+C’est souvent le cas avec un script Automator, qui copie la capture trop tard, ou lorsque les raccourcis d’Apple sont restés activés. QuickCapture copie l’image en premier et l’enregistre ensuite.
+
+### Peut-on modifier la capture ?
+
+Oui. Une vignette apparaît en bas à droite : un clic ouvre l’image dans Aperçu, où vous pouvez l’annoter ou la recadrer.
+
+### QuickCapture est-il gratuit ?
+
+Oui, gratuit et open source, sous licence MIT. Aucun compte, aucune publicité, aucune donnée collectée.
+
 ## Confidentialité
 
 QuickCapture n’établit aucune connexion réseau et ne collecte aucune donnée. Les captures passent par le presse-papiers standard de macOS : les autres apps peuvent les lire comme tout contenu copié. Si Handoff est activé, le presse-papiers universel de macOS peut aussi les rendre disponibles sur vos appareils Apple à proximité. Pour l’éviter, désactivez Handoff dans Réglages Système, ou désactivez **Copier dans le presse-papiers** dans QuickCapture et enregistrez uniquement sur le disque.
@@ -185,6 +207,28 @@ Support is optional and does not unlock any feature. It is not tax-deductible.
 QuickCapture is a recent project, tested so far on a single Mac (Apple Silicon, macOS 27.0.1). If something does not work for you, [please report it here](https://github.com/pesposito/QuickCapture/issues) with your Mac model and macOS version.
 Since version 0.1.3, published releases are signed with a Developer ID certificate and notarized by Apple.
 The complete checklist in [TESTING.md](TESTING.md), including first installation on a clean Mac, has not been fully validated yet.
+
+## FAQ
+
+### How do I save a Mac screenshot to a file and copy it to the clipboard at the same time?
+
+macOS cannot do both with a single shortcut: ⌘⇧4 saves a file, ⌃⌘⇧4 copies to the clipboard. QuickCapture does both at once with ⌘⇧3 and ⌘⇧4. Take your screenshot, paste it with ⌘V, and find the file in your folder too.
+
+### How do I get Windows-style screenshots on a Mac?
+
+On Windows 11, a screenshot taken with Windows + Shift + S is both copied and saved. QuickCapture brings that behavior to the Mac while keeping Apple's usual shortcuts.
+
+### Why does the previous image get pasted instead of the new one?
+
+This often happens with an Automator script, which copies the screenshot too late, or when Apple's own shortcuts are still enabled. QuickCapture copies the image first and saves it second.
+
+### Can I edit the screenshot?
+
+Yes. A thumbnail appears in the bottom-right corner: click it to open the image in Preview, where you can annotate or crop it.
+
+### Is QuickCapture free?
+
+Yes, free and open source under the MIT license. No account, no ads, no data collection.
 
 ## Privacy
 
