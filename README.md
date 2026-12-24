@@ -27,6 +27,14 @@ J’ai donc créé ce petit outil, presque instantané, qui permet de retrouver 
 Ouvrez le fichier DMG et glissez QuickCapture dans le dossier Applications.
 Xcode n’est pas nécessaire.
 
+## ☕ Soutenir le projet
+
+QuickCapture est gratuit et le restera. S’il vous fait gagner du temps, vous pouvez soutenir le projet librement, par paiement sécurisé avec Stripe :
+
+**[10 €](https://buy.stripe.com/00wdR2fchcOIa9R93283C06)** · **[20 €](https://buy.stripe.com/cNi4gsd494ica9R4MM83C07)** · **[Montant libre](https://buy.stripe.com/6oUbIUe8deWQa9Rcfe83C08)**
+
+Ce soutien est facultatif et ne débloque aucune fonction. Il n’ouvre pas droit à une réduction d’impôt.
+
 ## Configuration requise
 
 | Plateforme | État |
@@ -156,6 +164,14 @@ So I built this handy, nearly instant little tool to bring that very practical W
 
 Open the DMG file and drag QuickCapture into your Applications folder.
 No Xcode installation is required.
+
+## ☕ Support the project
+
+QuickCapture is free and will stay free. If it saves you time, you can support the project with any amount you like, through a secure Stripe payment:
+
+**[€10](https://buy.stripe.com/00wdR2fchcOIa9R93283C06)** · **[€20](https://buy.stripe.com/cNi4gsd494ica9R4MM83C07)** · **[Choose your amount](https://buy.stripe.com/6oUbIUe8deWQa9Rcfe83C08)**
+
+Support is optional and does not unlock any feature. It is not tax-deductible.
 
 ## System requirements
 
