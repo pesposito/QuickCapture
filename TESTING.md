@@ -1,0 +1,35 @@
+# Manual acceptance testing (macOS)
+
+Status: not executed on a macOS machine as part of the initial generation. Run these checks before publishing.
+
+| Test | Procedure | Expected |
+|---|---|---|
+| Launch | Open and run the Xcode scheme | Mandatory setup warning; menu exposes only setup and cancel; no normal settings or capture |
+| Setup standard | Open Keyboard Settings, disable two Apple save-to-file actions, return, confirm, press both shortcuts | Correct settings pane or documented manual path; green check for each actual Carbon event; Continue enabled only after both events arrive |
+| Setup check | Before confirming, press both keys; after confirming, test again | Before confirm QuickCapture does not register; after confirm its verification does not create files or rewrite clipboard |
+| Setup conflict | Keep Apple file-only shortcuts enabled and press default keys | No green check when only the system receives a shortcut; Continue unavailable until resolved (user confirmation also required) |
+| Setup cancel | Choose Cancel installation or close setup and confirm | App quits, setup remains incomplete, no normal settings or capture, reopening returns to mandatory guide |
+| Upgrade/reopen | Launch 0.1.2 over existing 0.1.x settings, complete required verification, reopen running app | Guide required once, output preferences retained, Settings opens on application reopen |
+| Access | Request Screen Recording, approve if needed, quit/relaunch | Capture permitted; errors are visible |
+| Region | Choose Capture Area in the menu, select visible region | Selected pixels copied; JPG created in the chosen folder |
+| Clipboard first | Capture a large region and immediately press ⌘V in Notes or Preview | Paste works independently of disk encoding |
+| Full screen | Invoke Capture Main Display | Main monitor copied and saved |
+| Window | Invoke Capture Window, select window; also try Space in region mode | Native window selection and correct image |
+| Cancel | Copy known text, begin selection, press Esc | No new image file; clipboard text still present |
+| Custom keys | After required setup, choose alternative modifiers and keys in Settings | Global capture when another app is active |
+| Default keys | Disable Apple's conflicting save shortcuts; enable ⌘⇧3/4; retry | Capture activates in QuickCapture, not Apple's file-only path |
+| Conflicts | Assign the same shortcut to two modes | Second registration displays a conflict |
+| JPEG | Set quality 50%, then 100%; capture same scene | Valid .jpg images; typical quality/size difference |
+| PNG | Set format PNG | Valid .png image; clipboard still available |
+| Copy only | Disable Save to Disk, capture | Clipboard updated; no new file |
+| Save only | Disable Copy to Clipboard; copy text before capture | File saved; clipboard still text (avoid holding Control during native selection) |
+| Disabled outputs | Turn both off, request capture | Explicit error, no capture |
+| Unwritable folder | Select a folder without write access, or revoke access | Save failure visible; clipboard image remains usable |
+| Concurrent disk writes | Capture again during previous save | Unique output files; latest capture remains in clipboard |
+| Notifications | Enable and grant permission, capture | File-saved notification |
+| Preferences | Change settings, quit, reopen | Settings persisted |
+| Login item | Move signed app to Applications; enable startup; log out/in | App launches; approval may be required |
+| Multi-monitor | Try region, window and main display modes | Record behavior by hardware; full display is main only |
+| Revert | Quit QuickCapture and re-enable system screenshot shortcuts | Apple's capture behavior restored |
+
+If a test fails, capture the Xcode console output and note macOS and Xcode versions. Interactive UI and permissions cannot be validated by a headless CI build.

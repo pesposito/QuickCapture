@@ -1,0 +1,253 @@
+import AppKit
+import SwiftUI
+import CoreGraphics
+import ServiceManagement
+import UserNotifications
+
+struct SettingsView: View {
+    @ObservedObject var settings: Settings
+    @State private var loginStatus = SMAppService.mainApp.status
+    @State private var loginError: String?
+    @State private var permissionGranted = CGPreflightScreenCaptureAccess()
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(spacing: 12) {
+                    Image(systemName: "camera.viewfinder")
+                        .font(.system(size: 34, weight: .light))
+                        .foregroundStyle(Color.accentColor)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("QuickCapture").font(.title2.bold())
+                        Text("Clipboard first. Save second.").foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                }
+                if settings.showShortcutGuide || !settings.shortcutSetupCompleted {
+                    shortcutSetupGuide
+                }
+                if settings.shortcutSetupCompleted {
+                GroupBox("Output") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Toggle("Copy to clipboard", isOn: $settings.copyToClipboard)
+                        Toggle("Save to disk", isOn: $settings.saveToDisk)
+                        if !settings.copyToClipboard && !settings.saveToDisk {
+                            Text("Enable at least one output.").foregroundStyle(.red)
+                        }
+                        Divider()
+                        HStack {
+                            Text("File format")
+                            Spacer()
+                            Picker("File format", selection: $settings.format) {
+                                ForEach(ImageFormat.allCases) { Text($0.rawValue).tag($0) }
+                            }.labelsHidden().frame(width: 130)
+                        }
+                        if settings.format == .jpeg {
+                            HStack {
+                                Text("JPEG quality")
+                                Slider(value: $settings.jpegQuality, in: 0.1...1, step: 0.05)
+                                    .accessibilityLabel("JPEG quality")
+                                Text("\(Int((settings.jpegQuality * 100).rounded()))%")
+                                    .monospacedDigit().frame(width: 45, alignment: .trailing)
+                            }
+                        }
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Destination")
+                                Text(settings.folderPath).font(.caption).foregroundStyle(.secondary)
+                                    .lineLimit(2).truncationMode(.middle).textSelection(.enabled)
+                            }
+                            Spacer()
+                            Button("Choose…", action: chooseFolder)
+                        }
+                    }.padding(8)
+                }
+                GroupBox("Global keyboard shortcuts") {
+                    VStack(alignment: .leading, spacing: 10) {
+                        shortcutRow(mode: .fullScreen, hotkey: $settings.fullHotkey)
+                        shortcutRow(mode: .region, hotkey: $settings.areaHotkey)
+                        shortcutRow(mode: .window, hotkey: $settings.windowHotkey)
+                        Divider()
+                        Text("For ⌘⇧3 and ⌘⇧4, disable the conflicting Apple shortcuts in System Settings → Keyboard → Keyboard Shortcuts → Screenshots.")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        HStack {
+                            Button("Retry registration") { settings.onHotkeysChanged?() }
+                            Button("Setup guide") { settings.showShortcutGuide = true }
+                        }
+                    }.padding(8)
+                }
+                GroupBox("General") {
+                    VStack(alignment: .leading, spacing: 9) {
+                        Toggle("Notify when a file is saved", isOn: $settings.notify)
+                            .onChange(of: settings.notify) { enabled in
+                                if enabled {
+                                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+                                }
+                            }
+                        Toggle("Launch at login", isOn: Binding(
+                            get: { loginStatus == .enabled || loginStatus == .requiresApproval },
+                            set: { updateLoginItem($0) }
+                        ))
+                        if loginStatus == .requiresApproval {
+                            Text("Approve QuickCapture in System Settings → General → Login Items.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        if let loginError {
+                            Text(loginError).font(.caption).foregroundStyle(.red)
+                        }
+                        Divider()
+                        HStack {
+                            Label(permissionGranted ? "Screen recording allowed" : "Screen recording permission needed",
+                                  systemImage: permissionGranted ? "checkmark.circle" : "exclamationmark.triangle")
+                                .foregroundStyle(permissionGranted ? Color.secondary : Color.orange)
+                            Spacer()
+                            Button("Request access") {
+                                permissionGranted = CGRequestScreenCaptureAccess()
+                            }
+                            Button("Refresh") { permissionGranted = CGPreflightScreenCaptureAccess() }
+                        }
+                    }.padding(8)
+                }
+                Text(settings.status).font(.caption).foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                }
+            }
+            .padding(22)
+        }
+        .frame(minWidth: 520, idealWidth: 570, minHeight: 610, idealHeight: 720)
+        .onAppear {
+            loginStatus = SMAppService.mainApp.status
+            permissionGranted = CGPreflightScreenCaptureAccess()
+        }
+    }
+
+    private var shortcutSetupGuide: some View {
+        GroupBox {
+            VStack(alignment: .leading, spacing: 16) {
+                Label("Required: disable Apple’s screenshot shortcuts", systemImage: "exclamationmark.triangle.fill")
+                    .font(.headline)
+                    .foregroundStyle(Color.orange)
+
+                Text("QuickCapture will not work reliably while the native macOS screenshot shortcuts ⌘⇧3 and ⌘⇧4 remain enabled. macOS can intercept your keypress, save a file itself, and leave the previous image or text in your clipboard.")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .fontWeight(.medium)
+                Text("You must disable the two conflicting Apple shortcuts before continuing. QuickCapture never modifies system preferences itself. If you do not want to make this change, cancel installation.")
+                    .fixedSize(horizontal: false, vertical: true)
+                    .foregroundStyle(.secondary)
+
+                Divider()
+                Text("1. Disable the two conflicting shortcuts").font(.subheadline.bold())
+                Text("System Settings → Keyboard → Keyboard Shortcuts → Screenshots")
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Image(systemName: "square").foregroundStyle(.secondary)
+                    Text("Save a picture of the screen as a file")
+                    Spacer()
+                    Text("⌘⇧3").font(.system(.body, design: .monospaced))
+                }
+                HStack {
+                    Image(systemName: "square").foregroundStyle(.secondary)
+                    Text("Save a picture of the selected area as a file")
+                    Spacer()
+                    Text("⌘⇧4").font(.system(.body, design: .monospaced))
+                }
+                Button("Open Keyboard Settings…", action: openKeyboardSettings)
+                    .buttonStyle(.borderedProminent)
+                Text("Leave the Control-key clipboard shortcuts and Screenshot toolbar enabled.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Divider()
+                Text("2. Confirm and verify").font(.subheadline.bold())
+                Button("I have disabled both Apple shortcuts") {
+                    settings.confirmNativeShortcutsDisabled()
+                }
+                if settings.nativeShortcutsConfirmed {
+                    Text("Press ⌘⇧3 and ⌘⇧4. A green check confirms that QuickCapture received the keyboard event. During mandatory setup these tests do not capture or save anything.")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Retry registration") { settings.onHotkeysChanged?() }
+                    ForEach([CaptureMode.fullScreen, CaptureMode.region], id: \.rawValue) { mode in
+                        HStack(alignment: .top) {
+                            let received = settings.receivedHotkeys.contains(mode)
+                            Image(systemName: received ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(received ? Color.green : Color.secondary)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(mode.title)
+                                if let error = settings.hotkeyErrors[mode] {
+                                    Text(error).font(.caption).foregroundStyle(.orange)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            Spacer()
+                            Text(settings.hotkey(for: mode).label).monospaced().foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                HStack {
+                    if settings.shortcutSetupCompleted {
+                        Button("Close guide") { settings.showShortcutGuide = false }
+                    } else {
+                        Button("Cancel installation", role: .cancel) { NSApp.terminate(nil) }
+                    }
+                    Spacer()
+                    Button("Continue") { settings.finishShortcutSetup() }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!settings.nativeShortcutsConfirmed || !settings.canFinishShortcutSetup)
+                }
+                Text("You can restore Apple’s shortcuts later by quitting QuickCapture and re-enabling those two save-to-file actions.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(8)
+        }
+    }
+
+    private func openKeyboardSettings() {
+        // Best-effort navigation only. The visible instructions also work when a
+        // macOS version ignores or changes the deep link.
+        if let url = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"),
+           NSWorkspace.shared.open(url) { return }
+        if let appURL = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.systempreferences") {
+            NSWorkspace.shared.open(appURL)
+        }
+    }
+
+    private func shortcutRow(mode: CaptureMode, hotkey: Binding<Hotkey>) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Toggle(mode.title, isOn: hotkey.enabled)
+                Spacer()
+                Picker("Modifiers", selection: hotkey.modifiers) {
+                    ForEach(ModifierChoice.allCases) { Text($0.label).tag($0) }
+                }.labelsHidden().frame(width: 95)
+                Picker("Key", selection: hotkey.key) {
+                    ForEach(KeyChoice.allCases) { Text($0.rawValue).tag($0) }
+                }.labelsHidden().frame(width: 75)
+            }
+            if let error = settings.hotkeyErrors[mode] {
+                Text(error).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func chooseFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = settings.options.folder
+        panel.prompt = "Choose"
+        if panel.runModal() == .OK, let url = panel.url { settings.folderPath = url.path }
+    }
+
+    private func updateLoginItem(_ enable: Bool) {
+        do {
+            if enable { try SMAppService.mainApp.register() }
+            else { try SMAppService.mainApp.unregister() }
+            loginError = nil
+        } catch { loginError = error.localizedDescription }
+        loginStatus = SMAppService.mainApp.status
+    }
+}
