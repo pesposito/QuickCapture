@@ -6,7 +6,7 @@ enum CaptureError: LocalizedError {
     case permission, nothingToDo, invalidImage, encodingFailed, clipboardChanged, captureFailed(String)
     var errorDescription: String? {
         switch self {
-        case .permission: return "Screen recording permission is required. Enable QuickCapture in System Settings, then relaunch if needed."
+        case .permission: return "Screen recording permission is required. Enable QuickCapture in System Settings, then relaunch. If it is already enabled, remove it from the list with the minus button, relaunch and allow it again."
         case .nothingToDo: return "Enable copying, saving, or both in Settings."
         case .invalidImage: return "The capture did not contain a readable image."
         case .encodingFailed: return "The image could not be encoded in the selected format."

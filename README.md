@@ -4,7 +4,7 @@
 
 A small, native macOS menu bar app that extends the usual screenshot workflow: capture an area, window or the main display, copy immediately using Apple's own capture utility, then optionally save the captured image in the background.
 
-**Version 0.1.2 — mandatory shortcut conflict resolution at first launch.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
+**Version 0.1.3 — simpler first-launch setup: Apple shortcut conflicts are detected automatically.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
 
 ## Download
 
@@ -17,13 +17,18 @@ No Xcode installation is required.
 
 | Platform | Status |
 |---|---|
-| macOS 27.0.1 Golden Gate | Tested |
+| macOS 27.0.1 Golden Gate | Core capture workflow tested |
 | macOS 13 Ventura and later | Targeted, not fully tested |
-| Apple Silicon | Tested |
+| Apple Silicon | Core capture workflow tested |
 | Intel | Supported by universal build, not tested |
 
 This application is currently distributed as a pre-release.
-It is not yet notarized by Apple and may trigger Gatekeeper warnings.
+Version 0.1.2 is not notarized by Apple and may trigger Gatekeeper warnings. The release script used from 0.1.3 signs the app with a Developer ID certificate and has it notarized by Apple.
+The complete checklist in [TESTING.md](TESTING.md), including first installation on a clean Mac, has not been fully validated yet.
+
+## Privacy
+
+QuickCapture itself makes no network connections and collects no data. Captures go to the standard macOS clipboard, so other apps can read them as they can any copied content. If Handoff is enabled, macOS Universal Clipboard may also make them available on your nearby Apple devices. To avoid this, disable Handoff in System Settings, or disable **Copy to Clipboard** in QuickCapture and only save to disk.
 
 ## Build and run
 
@@ -40,21 +45,28 @@ xcodebuild -project QuickCapture.xcodeproj -scheme QuickCapture -configuration D
 open ./DerivedData/Build/Products/Debug/QuickCapture.app
 ```
 
+### Screen Recording is enabled but still requested
+
+Version 0.1.2 and local builds use an ad-hoc signature, which changes with every build. macOS can therefore keep showing QuickCapture as allowed while the permission belongs to a previous version. Quit QuickCapture, reset the permission, then reopen the app and allow it again:
+
+```bash
+tccutil reset ScreenCapture org.quickcapture.app
+```
+
 ## Restore Apple's default shortcuts before switching
 
 If an older Automator folder action copies screenshots to Clipboard, detach it from its folder first. Otherwise, a delayed copy could overwrite newer clipboard content.
 
-On first launch (including one-time upgrade from 0.1.0 or 0.1.1), QuickCapture requires the user to disable the two conflicting Apple file-only shortcuts. Otherwise macOS may intercept them and leave the clipboard unchanged. The setup cannot be skipped, and capture, shortcut registration and normal settings are gated until explicit confirmation.
+On first launch (including one-time upgrade from 0.1.0 or 0.1.1), QuickCapture requires the user to disable the two conflicting Apple file-only shortcuts. Otherwise macOS may intercept them and leave the clipboard unchanged. The setup cannot be skipped, and capture, shortcut registration and normal settings are gated until both are disabled.
 
 1. Click **Open Keyboard Settings…**, then choose Keyboard Shortcuts → Screenshots.
 2. Disable the two Apple actions that save whole-screen and selected-area screenshots as files (⌘⇧3 and ⌘⇧4). Keep the Control-key clipboard shortcuts and the Screenshot toolbar enabled.
-3. Return to QuickCapture and click **I have disabled both Apple shortcuts**. This registers ⌘⇧3 and ⌘⇧4 for verification only.
-4. Press both shortcuts. During required setup QuickCapture records real Carbon key events without capturing or writing anything. A green check shows delivery of each event. Continue is enabled only after both events arrive and registration has no error.
-5. Click **Continue** to activate capture and normal settings. If you decline, click **Cancel installation**, which quits the app without completing setup. The standalone app file is not deleted. Reopening it offers the same required setup again.
+3. Return to QuickCapture. It reads the current state of both shortcuts (read-only) and shows a green check for each one that is disabled. No test keystroke is needed.
+4. Click **Continue** to activate capture and normal settings. It stays unavailable while macOS reports either shortcut as enabled. If macOS does not provide this information, QuickCapture says so and relies on your confirmation. If you decline, click **Cancel installation**, which quits the app without completing setup. The standalone app file is not deleted. Reopening it offers the same required setup again.
 
 No system preference domain is modified programmatically; only the user changes the corresponding Apple settings. If System Settings ignores the navigation link, use the displayed manual path. To restore Apple's behavior after cancelling or uninstalling, quit QuickCapture and re-enable the two Apple shortcuts.
 
-After setup you can still customize modifiers and keys in Settings. Region capture also accepts Space to select a window. An independent window shortcut is optional (off by default). Reopening the running app requests the Settings window.
+After setup you can still customize modifiers and keys in Settings. Reopening the setup guide keeps your customized shortcuts. Region capture also accepts Space to select a window. An independent window shortcut is optional (off by default). Reopening the running app requests the Settings window.
 
 The system's floating thumbnail is not reproduced by QuickCapture.
 
@@ -83,7 +95,17 @@ See [TESTING.md](TESTING.md). The included GitHub Actions workflow builds Debug 
 
 The project uses the placeholder bundle identifier `org.quickcapture.app`. Choose a unique reverse-DNS identifier before publishing, and set your development team if you sign using a Developer ID. The MIT copyright line may be changed to your preferred author name.
 
-A local/ad-hoc Debug build is not a notarized public release. For normal distribution outside the App Store, build a Release archive with a Developer ID Application certificate, enable hardened runtime (already enabled in this project), notarize using Apple notarytool, staple the ticket, and publish the resulting signed archive or DMG. Sign with your own credentials only. Launch at login may require installing the signed app in Applications and approving the login item.
+A local/ad-hoc Debug build is not a notarized public release. For normal distribution outside the App Store, build a Release archive with a Developer ID Application certificate, enable hardened runtime (already enabled in this project), check that the signed app does not contain the `com.apple.security.get-task-allow` debugging entitlement (its injection is disabled for Release), notarize using Apple notarytool, staple the ticket, and publish the resulting signed archive or DMG. Sign with your own credentials only. Launch at login may require installing the signed app in Applications and approving the login item.
+
+### Release script
+
+With Xcode installed, a Developer ID Application certificate in the keychain and notarization credentials saved under the `QuickCapture` profile (`xcrun notarytool store-credentials "QuickCapture"`), run:
+
+```bash
+./scripts/release.sh
+```
+
+It builds the universal app, signs, notarizes and verifies it, then creates the DMG and its SHA-256 checksum in `build/release`. It publishes nothing. Use `./scripts/release.sh --test` for a local, ad-hoc signed DMG that must not be distributed.
 
 ## Source layout
 

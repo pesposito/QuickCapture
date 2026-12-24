@@ -118,6 +118,12 @@ struct SettingsView: View {
         .onAppear {
             loginStatus = SMAppService.mainApp.status
             permissionGranted = CGPreflightScreenCaptureAccess()
+            settings.refreshNativeShortcuts()
+        }
+        // Coming back from System Settings updates the status without polling.
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            permissionGranted = CGPreflightScreenCaptureAccess()
+            settings.refreshNativeShortcuts()
         }
     }
 
@@ -136,21 +142,11 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
 
                 Divider()
-                Text("1. Disable the two conflicting shortcuts").font(.subheadline.bold())
+                Text("Disable the two conflicting shortcuts").font(.subheadline.bold())
                 Text("System Settings → Keyboard → Keyboard Shortcuts → Screenshots")
                     .fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Image(systemName: "square").foregroundStyle(.secondary)
-                    Text("Save a picture of the screen as a file")
-                    Spacer()
-                    Text("⌘⇧3").font(.system(.body, design: .monospaced))
-                }
-                HStack {
-                    Image(systemName: "square").foregroundStyle(.secondary)
-                    Text("Save a picture of the selected area as a file")
-                    Spacer()
-                    Text("⌘⇧4").font(.system(.body, design: .monospaced))
-                }
+                nativeShortcutRow("Save a picture of the screen as a file", keys: "⌘⇧3", mode: .fullScreen)
+                nativeShortcutRow("Save a picture of the selected area as a file", keys: "⌘⇧4", mode: .region)
                 Button("Open Keyboard Settings…", action: openKeyboardSettings)
                     .buttonStyle(.borderedProminent)
                 Text("Leave the Control-key clipboard shortcuts and Screenshot toolbar enabled.")
@@ -158,31 +154,11 @@ struct SettingsView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 Divider()
-                Text("2. Confirm and verify").font(.subheadline.bold())
-                Button("I have disabled both Apple shortcuts") {
-                    settings.confirmNativeShortcutsDisabled()
-                }
-                if settings.nativeShortcutsConfirmed {
-                    Text("Press ⌘⇧3 and ⌘⇧4. A green check confirms that QuickCapture received the keyboard event. During mandatory setup these tests do not capture or save anything.")
-                        .font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Text(setupStatus).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("Retry registration") { settings.onHotkeysChanged?() }
-                    ForEach([CaptureMode.fullScreen, CaptureMode.region], id: \.rawValue) { mode in
-                        HStack(alignment: .top) {
-                            let received = settings.receivedHotkeys.contains(mode)
-                            Image(systemName: received ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(received ? Color.green : Color.secondary)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(mode.title)
-                                if let error = settings.hotkeyErrors[mode] {
-                                    Text(error).font(.caption).foregroundStyle(.orange)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                            }
-                            Spacer()
-                            Text(settings.hotkey(for: mode).label).monospaced().foregroundStyle(.secondary)
-                        }
-                    }
+                    Spacer()
+                    Button("Check again") { settings.refreshNativeShortcuts() }
                 }
                 HStack {
                     if settings.shortcutSetupCompleted {
@@ -191,15 +167,38 @@ struct SettingsView: View {
                         Button("Cancel installation", role: .cancel) { NSApp.terminate(nil) }
                     }
                     Spacer()
-                    Button("Continue") { settings.finishShortcutSetup() }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!settings.nativeShortcutsConfirmed || !settings.canFinishShortcutSetup)
+                    if !settings.shortcutSetupCompleted {
+                        Button("Continue") { settings.finishShortcutSetup() }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(!settings.canFinishShortcutSetup)
+                    }
                 }
                 Text("You can restore Apple’s shortcuts later by quitting QuickCapture and re-enabling those two save-to-file actions.")
                     .font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(8)
+        }
+    }
+
+    private var setupStatus: String {
+        guard let conflicts = settings.nativeConflicts else {
+            return "macOS did not report the state of these shortcuts. Continue only after disabling both."
+        }
+        return conflicts.isEmpty
+            ? "Both Apple shortcuts are disabled. QuickCapture is ready."
+            : "At least one Apple shortcut is still enabled. Disable it, then return to this window."
+    }
+
+    private func nativeShortcutRow(_ title: String, keys: String, mode: CaptureMode) -> some View {
+        let disabled = settings.nativeConflicts.map { !$0.contains(mode) } ?? false
+        return HStack {
+            Image(systemName: disabled ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(disabled ? Color.green : Color.secondary)
+                .accessibilityLabel(disabled ? "Disabled" : "Not confirmed as disabled")
+            Text(title)
+            Spacer()
+            Text(keys).font(.system(.body, design: .monospaced))
         }
     }
 

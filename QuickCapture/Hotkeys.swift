@@ -65,3 +65,24 @@ final class HotkeyManager {
         return errors
     }
 }
+
+/// Read-only check of Apple's own screenshot shortcuts. Never changes preferences.
+enum NativeShortcuts {
+    /// Modes whose default key (⌘⇧3 or ⌘⇧4) is still used by macOS,
+    /// or nil when the system does not provide the information.
+    static func conflicts() -> Set<CaptureMode>? {
+        var reference: Unmanaged<CFArray>?
+        guard CopySymbolicHotKeys(&reference) == noErr,
+              let items = reference?.takeRetainedValue() as? [[String: Any]] else { return nil }
+        var result = Set<CaptureMode>()
+        for item in items {
+            guard (item[kHISymbolicHotKeyEnabled] as? Bool) == true,
+                  let code = item[kHISymbolicHotKeyCode] as? Int,
+                  let modifiers = item[kHISymbolicHotKeyModifiers] as? Int,
+                  modifiers == cmdKey | shiftKey else { continue }
+            if code == kVK_ANSI_3 { result.insert(.fullScreen) }
+            if code == kVK_ANSI_4 { result.insert(.region) }
+        }
+        return result
+    }
+}

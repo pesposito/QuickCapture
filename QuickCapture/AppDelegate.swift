@@ -30,14 +30,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.autoenablesItems = false
         statusItem.menu = menu
 
-        hotkeys.onCapture = { [weak self] mode in
-            guard let self else { return }
-            guard self.settings.canRegisterHotkeys else { return }
-            // Only a real Carbon keyboard event counts, never a menu capture.
-            self.settings.receivedHotkeys.insert(mode)
-            // While setup is incomplete, a test keystroke must not capture or save.
-            if self.settings.shortcutSetupCompleted { self.startCapture(mode) }
-        }
+        hotkeys.onCapture = { [weak self] mode in self?.startCapture(mode) }
         settings.onHotkeysChanged = { [weak self] in self?.registerHotkeys() }
         capture.onEvent = { [weak self] event, options in self?.handle(event, options: options) }
         registerHotkeys()
@@ -54,10 +47,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     private func registerHotkeys() {
-        settings.receivedHotkeys.removeAll()
-        guard settings.canRegisterHotkeys else { return }
-        let modes: [CaptureMode] = settings.shortcutSetupCompleted ? CaptureMode.allCases : [.fullScreen, .region]
-        settings.hotkeyErrors = hotkeys.register(settings, modes: modes)
+        guard settings.shortcutSetupCompleted else { return }
+        settings.hotkeyErrors = hotkeys.register(settings)
     }
 
     private func startCapture(_ mode: CaptureMode) {

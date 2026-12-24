@@ -1,15 +1,15 @@
 # Manual acceptance testing (macOS)
 
-Status: not executed on a macOS machine as part of the initial generation. Run these checks before publishing.
+Status: partially executed. The core capture workflow (menu and global shortcuts, clipboard, file saving) was exercised on macOS 27.0.1 on an Apple Silicon Mac. The full checklist has not been completed. Still to validate: first installation from the DMG on a clean Mac or user profile, multiple displays, Intel Macs and earlier macOS versions. Run these checks before each release.
 
 | Test | Procedure | Expected |
 |---|---|---|
 | Launch | Open and run the Xcode scheme | Mandatory setup warning; menu exposes only setup and cancel; no normal settings or capture |
-| Setup standard | Open Keyboard Settings, disable two Apple save-to-file actions, return, confirm, press both shortcuts | Correct settings pane or documented manual path; green check for each actual Carbon event; Continue enabled only after both events arrive |
-| Setup check | Before confirming, press both keys; after confirming, test again | Before confirm QuickCapture does not register; after confirm its verification does not create files or rewrite clipboard |
-| Setup conflict | Keep Apple file-only shortcuts enabled and press default keys | No green check when only the system receives a shortcut; Continue unavailable until resolved (user confirmation also required) |
+| Setup standard | Open Keyboard Settings, disable two Apple save-to-file actions, return to QuickCapture | Correct settings pane or documented manual path; two green checks without any test keystroke; Continue becomes available and activates capture |
+| Setup check | Before completing setup, press both keys | QuickCapture does not register, capture or save anything |
+| Setup conflict | Keep one, then both, Apple file-only shortcuts enabled | No green check for an enabled shortcut; Continue unavailable |
 | Setup cancel | Choose Cancel installation or close setup and confirm | App quits, setup remains incomplete, no normal settings or capture, reopening returns to mandatory guide |
-| Upgrade/reopen | Launch 0.1.2 over existing 0.1.x settings, complete required verification, reopen running app | Guide required once, output preferences retained, Settings opens on application reopen |
+| Upgrade/reopen | Launch the new version over existing 0.1.0 or 0.1.1 settings, complete required setup, reopen running app; repeat over completed 0.1.2 settings | Guide required once from 0.1.0 or 0.1.1 and not shown again from 0.1.2; preferences retained, Settings opens on application reopen |
 | Access | Request Screen Recording, approve if needed, quit/relaunch | Capture permitted; errors are visible |
 | Region | Choose Capture Area in the menu, select visible region | Selected pixels copied; JPG created in the chosen folder |
 | Clipboard first | Capture a large region and immediately press ⌘V in Notes or Preview | Paste works independently of disk encoding |
@@ -18,6 +18,7 @@ Status: not executed on a macOS machine as part of the initial generation. Run t
 | Cancel | Copy known text, begin selection, press Esc | No new image file; clipboard text still present |
 | Custom keys | After required setup, choose alternative modifiers and keys in Settings | Global capture when another app is active |
 | Default keys | Disable Apple's conflicting save shortcuts; enable ⌘⇧3/4; retry | Capture activates in QuickCapture, not Apple's file-only path |
+| Guide keeps custom keys | After setup, customize the full-screen and area shortcuts, reopen the setup guide, then close it | Customized shortcuts unchanged and still active |
 | Conflicts | Assign the same shortcut to two modes | Second registration displays a conflict |
 | JPEG | Set quality 50%, then 100%; capture same scene | Valid .jpg images; typical quality/size difference |
 | PNG | Set format PNG | Valid .png image; clipboard still available |
@@ -30,6 +31,7 @@ Status: not executed on a macOS machine as part of the initial generation. Run t
 | Preferences | Change settings, quit, reopen | Settings persisted |
 | Login item | Move signed app to Applications; enable startup; log out/in | App launches; approval may be required |
 | Multi-monitor | Try region, window and main display modes | Record behavior by hardware; full display is main only |
+| Release signature | Run `codesign -d --entitlements - QuickCapture.app` on the Release build | No `com.apple.security.get-task-allow` entitlement |
 | Revert | Quit QuickCapture and re-enable system screenshot shortcuts | Apple's capture behavior restored |
 
 If a test fails, capture the Xcode console output and note macOS and Xcode versions. Interactive UI and permissions cannot be validated by a headless CI build.

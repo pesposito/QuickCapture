@@ -118,26 +118,17 @@ final class Settings: ObservableObject {
     @Published var status = "Ready"
     @Published var showShortcutGuide = false
     @Published private(set) var shortcutSetupCompleted = false
-    @Published private(set) var nativeShortcutsConfirmed = false
-    @Published var receivedHotkeys: Set<CaptureMode> = []
+    /// Apple shortcuts still enabled; nil when macOS cannot tell us.
+    @Published private(set) var nativeConflicts: Set<CaptureMode>?
 
-    var canRegisterHotkeys: Bool { shortcutSetupCompleted || nativeShortcutsConfirmed }
-    var canFinishShortcutSetup: Bool {
-        canRegisterHotkeys &&
-        hotkeyErrors[.fullScreen] == nil && hotkeyErrors[.region] == nil &&
-        receivedHotkeys.contains(.fullScreen) && receivedHotkeys.contains(.region)
-    }
+    var canFinishShortcutSetup: Bool { nativeConflicts?.isEmpty ?? true }
 
-    /// The user must explicitly confirm that both Apple file-only shortcuts
-    /// are disabled. Until then we do not register or capture anything.
-    func confirmNativeShortcutsDisabled() {
-        fullHotkey = Hotkey(modifiers: .commandShift, key: .three)
-        areaHotkey = Hotkey(modifiers: .commandShift, key: .four)
-        nativeShortcutsConfirmed = true
-        onHotkeysChanged?()
-    }
+    func refreshNativeShortcuts() { nativeConflicts = NativeShortcuts.conflicts() }
 
+    /// Setup completes as soon as both Apple file-only shortcuts are disabled.
+    /// Until then we do not register or capture anything.
     func finishShortcutSetup() {
+        refreshNativeShortcuts()
         guard canFinishShortcutSetup else { return }
         defaults.set(true, forKey: "requiredShortcutSetupCompleted")
         shortcutSetupCompleted = true
