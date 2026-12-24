@@ -8,6 +8,14 @@ QuickCapture est une petite application native pour la barre de menus de macOS. 
 
 **Version 0.1.4 — interface en français et en anglais.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
 
+## Pourquoi QuickCapture ?
+
+Pendant des mois, j’ai utilisé les raccourcis standards d’Apple pour mes captures d’écran. L’image s’enregistrait bien dans un dossier, mais pour la coller quelque part, je devais d’abord faire un clic droit sur la vignette en bas à droite de l’écran, puis copier l’image. À chaque fois. Très rébarbatif.
+
+En utilisant un PC sous Windows ces derniers jours, j’ai constaté que la capture était à la fois enregistrée et copiée dans le presse-papiers. Très pratique ! J’ai donc voulu régler mon Mac de la même façon… impossible. macOS sait faire l’un ou l’autre, mais pas les deux en même temps avec un seul raccourci. Il fallait passer par un script Automator, très lent et pas adapté.
+
+J’ai donc créé ce petit outil, presque instantané, qui permet de retrouver sur Mac ce fonctionnement bien pratique de Windows. Une fois n’est pas coutume !
+
 ## Téléchargement
 
 [Télécharger QuickCapture pour macOS](https://github.com/pesposito/QuickCapture/releases)
@@ -120,6 +128,14 @@ Licence MIT.
 A small, native macOS menu bar app that extends the usual screenshot workflow: capture an area, window or the main display, copy immediately using Apple's own capture utility, then optionally save the captured image in the background.
 
 **Version 0.1.4 — French and English interface.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
+
+## Why QuickCapture?
+
+For months, I used Apple's standard shortcuts to take screenshots. The image was saved to a folder just fine, but to paste it anywhere I first had to right-click the thumbnail in the bottom-right corner of the screen and copy the image. Every single time. Very tedious.
+
+While using a Windows PC these past few days, I noticed that a screenshot was both saved and copied to the clipboard. So convenient! I wanted to set up my Mac the same way… impossible. macOS can do one or the other, but not both at once with a single shortcut. The workaround was an Automator script, which was very slow and not suited to the job.
+
+So I built this handy, nearly instant little tool to bring that very practical Windows behavior to the Mac. For once, Windows got it right!
 
 ## Download
 
