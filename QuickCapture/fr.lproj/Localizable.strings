@@ -65,7 +65,7 @@
 "Disable the two conflicting shortcuts" = "Désactivez les deux raccourcis en conflit";
 "System Settings → Keyboard → Keyboard Shortcuts → Screenshots" = "Réglages Système → Clavier → Raccourcis clavier → Captures d’écran";
 "Save a picture of the screen as a file" = "Enregistrer l’image de l’écran dans un fichier";
-"Save a picture of the selected area as a file" = "Enregistrer l’image de la zone sélectionnée dans un fichier";
+"Save a picture of the selected area as a file" = "Enregistrer l’image de la zone sélectionnée";
 "Open Keyboard Settings…" = "Ouvrir les réglages du clavier…";
 "Leave the Control-key clipboard shortcuts and Screenshot toolbar enabled." = "Laissez activés les raccourcis avec la touche Contrôle (copie dans le presse-papiers) et la barre d’outils de capture d’écran.";
 "Check again" = "Vérifier à nouveau";

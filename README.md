@@ -16,6 +16,8 @@ En utilisant un PC sous Windows ces derniers jours, j’ai constaté que la capt
 
 J’ai donc créé ce petit outil, presque instantané, qui permet de retrouver sur Mac ce fonctionnement bien pratique de Windows. Une fois n’est pas coutume !
 
+<img src="docs/images/settings-fr.png" alt="Fenêtre des réglages de QuickCapture en français" width="480">
+
 ## Téléchargement
 
 [Télécharger QuickCapture pour macOS](https://github.com/pesposito/QuickCapture/releases)
@@ -42,9 +44,14 @@ QuickCapture utilise ⌘⇧3 et ⌘⇧4. Il faut donc désactiver les deux racco
 
 1. Cliquez sur **Ouvrir les réglages du clavier…**, puis allez dans Raccourcis clavier → Captures d’écran.
 2. Désactivez les deux actions qui enregistrent l’écran entier (⌘⇧3) et une zone sélectionnée (⌘⇧4) dans un fichier. Laissez activés les raccourcis avec la touche Contrôle et la barre d’outils de capture.
+
+   <img src="docs/images/keyboard-shortcuts-fr.png" alt="Réglages Système, Captures d’écran : ⌘⇧3 et ⌘⇧4 sont décochés" width="640">
+
 3. Revenez dans QuickCapture. L’app lit l’état des deux raccourcis, sans rien modifier, et affiche une coche verte pour chaque raccourci désactivé.
 4. Cliquez sur **Continuer**. Le bouton reste indisponible tant que macOS signale un des deux raccourcis comme actif. Si macOS ne fournit pas l’information, QuickCapture l’indique et vous laisse confirmer.
 5. À la première capture, autorisez l’enregistrement de l’écran dans Réglages Système → Confidentialité et sécurité, puis quittez et relancez l’app si nécessaire.
+
+   <img src="docs/images/screen-recording-fr.png" alt="Enregistrement de l’écran et des sons du système : QuickCapture est activé" width="560">
 
 Si vous refusez, **Annuler l’installation** quitte l’app sans rien activer. QuickCapture ne modifie jamais les réglages du système. Pour retrouver le comportement d’Apple, quittez QuickCapture et réactivez les deux raccourcis.
 
@@ -137,6 +144,8 @@ While using a Windows PC these past few days, I noticed that a screenshot was bo
 
 So I built this handy, nearly instant little tool to bring that very practical Windows behavior to the Mac. For once, Windows got it right!
 
+<img src="docs/images/settings-en.png" alt="QuickCapture Settings window in English" width="480">
+
 ## Download
 
 [Download QuickCapture for macOS](https://github.com/pesposito/QuickCapture/releases)
@@ -192,8 +201,14 @@ On first launch (including one-time upgrade from 0.1.0 or 0.1.1), QuickCapture r
 
 1. Click **Open Keyboard Settings…**, then choose Keyboard Shortcuts → Screenshots.
 2. Disable the two Apple actions that save whole-screen and selected-area screenshots as files (⌘⇧3 and ⌘⇧4). Keep the Control-key clipboard shortcuts and the Screenshot toolbar enabled.
+
+   <img src="docs/images/keyboard-shortcuts-en.png" alt="System Settings, Screenshots: ⌘⇧3 and ⌘⇧4 are unchecked" width="640">
+
 3. Return to QuickCapture. It reads the current state of both shortcuts (read-only) and shows a green check for each one that is disabled. No test keystroke is needed.
 4. Click **Continue** to activate capture and normal settings. It stays unavailable while macOS reports either shortcut as enabled. If macOS does not provide this information, QuickCapture says so and relies on your confirmation. If you decline, click **Cancel installation**, which quits the app without completing setup. The standalone app file is not deleted. Reopening it offers the same required setup again.
+5. On the first capture, allow Screen Recording in System Settings → Privacy & Security, then quit and relaunch the app if needed.
+
+   <img src="docs/images/screen-recording-en.png" alt="Screen and System Audio Recording: QuickCapture is enabled" width="560">
 
 No system preference domain is modified programmatically; only the user changes the corresponding Apple settings. If System Settings ignores the navigation link, use the displayed manual path. To restore Apple's behavior after cancelling or uninstalling, quit QuickCapture and re-enable the two Apple shortcuts.
 
