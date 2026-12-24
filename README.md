@@ -22,7 +22,7 @@ J’ai donc créé ce petit outil, presque instantané, qui permet de retrouver 
 
 ## Téléchargement
 
-[Télécharger QuickCapture pour macOS](https://github.com/pesposito/QuickCapture/releases)
+[Télécharger QuickCapture pour macOS](https://github.com/pesposito/QuickCapture/releases/latest)
 
 Ouvrez le fichier DMG et glissez QuickCapture dans le dossier Applications.
 Xcode n’est pas nécessaire.
@@ -44,7 +44,7 @@ Ce soutien est facultatif et ne débloque aucune fonction. Il n’ouvre pas droi
 | Apple Silicon | Fonctions de capture principales testées |
 | Intel | Pris en charge par la compilation universelle, non testé |
 
-L’application est actuellement distribuée en pre-release.
+QuickCapture est un projet récent, testé pour l’instant sur un seul Mac (Apple Silicon, macOS 27.0.1). Si quelque chose ne fonctionne pas chez vous, [signalez-le ici](https://github.com/pesposito/QuickCapture/issues) en indiquant votre modèle de Mac et votre version de macOS.
 Depuis la version 0.1.3, les versions publiées sont signées avec un certificat Developer ID et notarisées par Apple.
 La liste complète des tests de [TESTING.md](TESTING.md) (en anglais), y compris la première installation sur un Mac vierge, n’a pas encore été entièrement validée.
 
@@ -160,7 +160,7 @@ So I built this handy, nearly instant little tool to bring that very practical W
 
 ## Download
 
-[Download QuickCapture for macOS](https://github.com/pesposito/QuickCapture/releases)
+[Download QuickCapture for macOS](https://github.com/pesposito/QuickCapture/releases/latest)
 
 Open the DMG file and drag QuickCapture into your Applications folder.
 No Xcode installation is required.
@@ -182,7 +182,7 @@ Support is optional and does not unlock any feature. It is not tax-deductible.
 | Apple Silicon | Core capture workflow tested |
 | Intel | Supported by universal build, not tested |
 
-This application is currently distributed as a pre-release.
+QuickCapture is a recent project, tested so far on a single Mac (Apple Silicon, macOS 27.0.1). If something does not work for you, [please report it here](https://github.com/pesposito/QuickCapture/issues) with your Mac model and macOS version.
 Since version 0.1.3, published releases are signed with a Developer ID certificate and notarized by Apple.
 The complete checklist in [TESTING.md](TESTING.md), including first installation on a clean Mac, has not been fully validated yet.
 
