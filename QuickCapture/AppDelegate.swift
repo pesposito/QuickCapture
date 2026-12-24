@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private let settings = Settings()
     private let capture = CaptureService()
     private let hotkeys = HotkeyManager()
+    private let thumbnail = ThumbnailController()
     private var statusItem: NSStatusItem!
     private var settingsWindow: NSWindow?
 
@@ -168,11 +169,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     private func handle(_ event: CaptureService.Event, options: CaptureOptions) {
         switch event {
-        case .capturing: settings.status = L("Capturing…")
+        case .capturing:
+            thumbnail.dismiss()
+            settings.status = L("Capturing…")
         case .cancelled: settings.status = L("Capture cancelled")
         case .copied: settings.status = options.save ? L("Copied · saving…") : L("Copied to clipboard")
         case .saved(let url):
             settings.status = L("Saved: %@", url.lastPathComponent)
+            // A new capture may already be running: never show anything on top of it.
+            if settings.showThumbnail && !capture.isCapturing { thumbnail.show(url) }
             if options.notifications {
                 let content = UNMutableNotificationContent()
                 content.title = L("Screenshot saved")

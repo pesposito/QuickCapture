@@ -121,6 +121,7 @@ final class Settings: ObservableObject {
     @Published var folderPath: String { didSet { defaults.set(folderPath, forKey: "folder") } }
     @Published var format: ImageFormat { didSet { defaults.set(format.rawValue, forKey: "format") } }
     @Published var jpegQuality: Double { didSet { defaults.set(jpegQuality, forKey: "jpegQuality") } }
+    @Published var showThumbnail: Bool { didSet { defaults.set(showThumbnail, forKey: "thumbnail") } }
     @Published var notify: Bool { didSet { defaults.set(notify, forKey: "notify") } }
     @Published var fullHotkey: Hotkey { didSet { saveHotkey(fullHotkey, "fullHotkey") } }
     @Published var areaHotkey: Hotkey { didSet { saveHotkey(areaHotkey, "areaHotkey") } }
@@ -158,7 +159,7 @@ final class Settings: ObservableObject {
         let fallback = hasExisting ? existing : home.appendingPathComponent("Pictures/QuickCapture", isDirectory: true)
         defaults.register(defaults: [
             "copy": true, "save": true, "folder": fallback.path,
-            "format": "JPEG", "jpegQuality": 1.0, "notify": false
+            "format": "JPEG", "jpegQuality": 1.0, "thumbnail": true, "notify": false
         ])
         let savedLanguage = AppLanguage(rawValue: defaults.string(forKey: "language") ?? "") ?? .system
         L10n.use(savedLanguage)
@@ -168,6 +169,7 @@ final class Settings: ObservableObject {
         folderPath = defaults.string(forKey: "folder") ?? fallback.path
         format = ImageFormat(rawValue: defaults.string(forKey: "format") ?? "") ?? .jpeg
         jpegQuality = min(1, max(0.1, defaults.double(forKey: "jpegQuality")))
+        showThumbnail = defaults.bool(forKey: "thumbnail")
         notify = defaults.bool(forKey: "notify")
         func load(_ key: String, fallback: Hotkey) -> Hotkey {
             guard let data = defaults.data(forKey: key),

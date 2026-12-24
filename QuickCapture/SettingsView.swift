@@ -35,6 +35,8 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Toggle(L("Copy to clipboard"), isOn: $settings.copyToClipboard)
                         Toggle(L("Save to disk"), isOn: $settings.saveToDisk)
+                        Toggle(L("Show a thumbnail after each saved capture"), isOn: $settings.showThumbnail)
+                            .disabled(!settings.saveToDisk)
                         if !settings.copyToClipboard && !settings.saveToDisk {
                             Text(L("Enable at least one output.")).foregroundStyle(.red)
                         }

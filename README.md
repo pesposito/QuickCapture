@@ -6,7 +6,7 @@
 
 QuickCapture est une petite application native pour la barre de menus de macOS. Elle capture une zone, une fenêtre ou l’écran principal, copie immédiatement l’image avec l’outil de capture d’Apple, puis l’enregistre si vous le souhaitez en arrière-plan.
 
-**Version 0.1.4 — interface en français et en anglais.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
+**Version 0.1.5 — vignette après la capture.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
 
 ## Pourquoi QuickCapture ?
 
@@ -68,9 +68,10 @@ QuickCapture est disponible en français et en anglais. Par défaut, l’app sui
 - Copie seule, enregistrement seul, ou les deux.
 - Format, qualité JPEG et dossier de destination configurables. Le dossier par défaut est `~/Screenshot` s’il existe, sinon `~/Pictures/QuickCapture`.
 - Raccourcis globaux personnalisables (chiffres et F1 à F12), avec détection des conflits. Aucune écoute du clavier ni surveillance du presse-papiers.
+- Vignette en bas à droite après chaque capture enregistrée : un clic l’ouvre dans Aperçu pour la modifier, et elle peut être glissée dans une autre app. Un clic droit propose aussi de la copier ou de l’afficher dans le Finder. Elle disparaît après 5 secondes et peut être désactivée dans les réglages. Une image modifiée dans Aperçu n’est pas recopiée automatiquement dans le presse-papiers.
 - Notifications et lancement à l’ouverture de session facultatifs.
 
-Pendant la sélection d’une zone, la barre d’espace permet de choisir une fenêtre. Rouvrir le guide de configuration conserve vos raccourcis personnalisés. La vignette flottante de macOS n’est pas reproduite.
+Pendant la sélection d’une zone, la barre d’espace permet de choisir une fenêtre. Rouvrir le guide de configuration conserve vos raccourcis personnalisés.
 
 ## Confidentialité
 
@@ -118,6 +119,7 @@ Le script compile l’app universelle, la signe, la fait notariser et la vérifi
 - `ImageWriter.swift` : conversion et écriture des fichiers.
 - `Hotkeys.swift` : raccourcis globaux et détection des conflits.
 - `Settings.swift`, `SettingsView.swift` : préférences et interface.
+- `Thumbnail.swift` : vignette affichée après la capture.
 - `Localization.swift`, `fr.lproj`, `en.lproj` : langues.
 
 Pour ajouter une langue, copiez `en.lproj`, traduisez les textes, ajoutez le fichier au projet Xcode et complétez `AppLanguage`.
@@ -134,7 +136,7 @@ Licence MIT.
 
 A small, native macOS menu bar app that extends the usual screenshot workflow: capture an area, window or the main display, copy immediately using Apple's own capture utility, then optionally save the captured image in the background.
 
-**Version 0.1.4 — French and English interface.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
+**Version 0.1.5 — thumbnail after each capture.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
 
 ## Why QuickCapture?
 
@@ -214,8 +216,6 @@ No system preference domain is modified programmatically; only the user changes 
 
 After setup you can still customize modifiers and keys in Settings. Reopening the setup guide keeps your customized shortcuts. Region capture also accepts Space to select a window. An independent window shortcut is optional (off by default). Reopening the running app requests the Settings window.
 
-The system's floating thumbnail is not reproduced by QuickCapture.
-
 ## Language
 
 QuickCapture is available in French and English. By default it follows the system language, falling back to English. The menu at the top of the Settings window selects another language without relaunching. Windows provided by macOS itself, such as the folder chooser, stay in the system language.
@@ -225,6 +225,7 @@ QuickCapture is available in French and English. By default it follows the syste
 - Native area/window selection; main-display capture. Full-screen means **main monitor only** in 0.1.x.
 - Clipboard-first mode, default enabled. JPEG/PNG writes happen on a separate serial queue.
 - Copy only, save only, or both; format, JPEG quality and destination settings.
+- Thumbnail in the bottom-right corner after each saved capture: click to edit it in Preview, drag it into another app, or use the secondary click to copy it or show it in Finder. It disappears after 5 seconds and can be turned off in Settings. An image edited in Preview is not copied back to the clipboard automatically.
 - Global hotkeys via Carbon, with collision feedback; no event tap or clipboard monitoring.
 - Editable keyboard bindings (number row and F1–F12), optional file-saved notifications, optional launch at login.
 - User settings via UserDefaults. No sandbox entitlement for this local/distributed build because the system capture tool and user-selected directories are accessed directly.
@@ -235,7 +236,7 @@ The app starts `/usr/sbin/screencapture -c` with the appropriate capture flags. 
 
 When copying is disabled, the tool uses a unique temporary PNG file, then saves the requested format and removes the temporary file. Captures are serialized until bytes are obtained; saves can finish in the background. Image file names include date, time and millisecond resolution. JPEG quality applies to the saved file, not to the native clipboard image.
 
-Limitations: the clipboard path relies on the system tool and on reading the pasteboard immediately after the child exits. macOS does not provide ownership information here that proves the image originated from our capture; if another app changes the image clipboard at exactly that time, the save may be incorrect or skipped. The file write itself does not delay clipboard publication. The full-screen mode selects the main display only; multi-display region behavior is native and must be tested. The app does not reproduce the system thumbnail, HDR-specific workflows or native screenshot metadata. Global shortcuts may be unavailable to apps even after disabling conflicting system actions.
+Limitations: the clipboard path relies on the system tool and on reading the pasteboard immediately after the child exits. macOS does not provide ownership information here that proves the image originated from our capture; if another app changes the image clipboard at exactly that time, the save may be incorrect or skipped. The file write itself does not delay clipboard publication. The full-screen mode selects the main display only; multi-display region behavior is native and must be tested. The app does not reproduce HDR-specific workflows or native screenshot metadata. Global shortcuts may be unavailable to apps even after disabling conflicting system actions.
 
 ## Manual acceptance tests
 
@@ -264,6 +265,7 @@ It builds the universal app, signs, notarizes and verifies it, then creates the 
 - `ImageWriter.swift` — format conversion and output file writing.
 - `Hotkeys.swift` — Carbon global hotkey manager.
 - `Settings.swift`, `SettingsView.swift` — preferences and controls.
+- `Thumbnail.swift` — thumbnail shown after a capture.
 - `Localization.swift`, `fr.lproj`, `en.lproj` — languages.
 
 To add a language, copy `en.lproj`, translate the texts, add the file to the Xcode project and extend `AppLanguage`.

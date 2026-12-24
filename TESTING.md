@@ -29,6 +29,9 @@ Status: partially executed. The core capture workflow (menu and global shortcuts
 | Disabled outputs | Turn both off, request capture | Explicit error, no capture |
 | Unwritable folder | Select a folder without write access, or revoke access | Save failure visible; clipboard image remains usable |
 | Concurrent disk writes | Capture again during previous save | Unique output files; latest capture remains in clipboard |
+| Thumbnail | Capture an area, then click the thumbnail; repeat with drag, secondary click and no action | Appears after the save without taking keyboard focus; opens in Preview; drops the file; menu works; disappears after 5 seconds, or later while hovered |
+| Thumbnail, repeated captures | Capture the main display twice in a row, the second time while the thumbnail is visible | Thumbnail absent from the second image; clipboard always holds the latest capture |
+| Thumbnail off | Turn it off in Settings, or turn off Save to disk | No thumbnail |
 | Notifications | Enable and grant permission, capture | File-saved notification |
 | Preferences | Change settings, quit, reopen | Settings persisted |
 | Login item | Move signed app to Applications; enable startup; log out/in | App launches; approval may be required |

@@ -79,3 +79,9 @@
 "Not confirmed as disabled" = "Désactivation non confirmée";
 "Modifiers" = "Touches de modification";
 "Key" = "Touche";
+"Show a thumbnail after each saved capture" = "Afficher une vignette après chaque capture enregistrée";
+"Click to edit, drag to share" = "Cliquer pour modifier, glisser pour partager";
+"Edit in Preview" = "Modifier dans Aperçu";
+"Copy image" = "Copier l’image";
+"Show in Finder" = "Afficher dans le Finder";
+"Close" = "Fermer";
