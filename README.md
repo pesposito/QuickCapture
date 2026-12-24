@@ -6,6 +6,25 @@ A small, native macOS menu bar app that extends the usual screenshot workflow: c
 
 **Version 0.1.2 — mandatory shortcut conflict resolution at first launch.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
 
+## Download
+
+[Download QuickCapture for macOS](https://github.com/pesposito/QuickCapture/releases)
+
+Open the DMG file and drag QuickCapture into your Applications folder.
+No Xcode installation is required.
+
+## System requirements
+
+| Platform | Status |
+|---|---|
+| macOS 27.0.1 Golden Gate | Tested |
+| macOS 13 Ventura and later | Targeted, not fully tested |
+| Apple Silicon | Tested |
+| Intel | Supported by universal build, not tested |
+
+This application is currently distributed as a pre-release.
+It is not yet notarized by Apple and may trigger Gatekeeper warnings.
+
 ## Build and run
 
 1. Unzip the project and open `QuickCapture.xcodeproj` in Xcode.
