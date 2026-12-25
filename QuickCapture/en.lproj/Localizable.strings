@@ -1,4 +1,4 @@
-"Capture Main Display" = "Capture Main Display";
+"Capture Screen" = "Capture Screen";
 "Capture Area" = "Capture Area";
 "Capture Window" = "Capture Window";
 "Complete required shortcut setup…" = "Complete required shortcut setup…";
@@ -10,6 +10,7 @@
 "Shortcut Setup…" = "Shortcut Setup…";
 "Settings…" = "Settings…";
 "About QuickCapture" = "About QuickCapture";
+"Check for Updates (v%@)…" = "Check for Updates (v%@)…";
 "Quit QuickCapture" = "Quit QuickCapture";
 "QuickCapture Settings" = "QuickCapture Settings";
 "Cancel QuickCapture installation?" = "Cancel QuickCapture installation?";

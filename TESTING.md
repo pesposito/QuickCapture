@@ -15,7 +15,7 @@ Status: partially executed. The core capture workflow (menu and global shortcuts
 | Access | Request Screen Recording, approve if needed, quit/relaunch | Capture permitted; errors are visible |
 | Region | Choose Capture Area in the menu, select visible region | Selected pixels copied; JPG created in the chosen folder |
 | Clipboard first | Capture a large region and immediately press ⌘V in Notes or Preview | Paste works independently of disk encoding |
-| Full screen | Invoke Capture Main Display | Main monitor copied and saved |
+| Full screen | Invoke Capture Screen | Display under the pointer copied and saved |
 | Window | Invoke Capture Window, select window; also try Space in region mode | Native window selection and correct image |
 | Cancel | Copy known text, begin selection, press Esc | No new image file; clipboard text still present |
 | Custom keys | After required setup, choose alternative modifiers and keys in Settings | Global capture when another app is active |
@@ -30,12 +30,13 @@ Status: partially executed. The core capture workflow (menu and global shortcuts
 | Unwritable folder | Select a folder without write access, or revoke access | Save failure visible; clipboard image remains usable |
 | Concurrent disk writes | Capture again during previous save | Unique output files; latest capture remains in clipboard |
 | Thumbnail | Capture an area, then click the thumbnail; repeat with drag, secondary click and no action | Appears after the save without taking keyboard focus; opens in Preview; drops the file; menu works; disappears after 5 seconds, or later while hovered |
-| Thumbnail, repeated captures | Capture the main display twice in a row, the second time while the thumbnail is visible | Thumbnail absent from the second image; clipboard always holds the latest capture |
+| Thumbnail, repeated captures | Capture the screen twice in a row, the second time while the thumbnail is visible | Thumbnail absent from the second image; clipboard always holds the latest capture |
 | Thumbnail off | Turn it off in Settings, or turn off Save to disk | No thumbnail |
 | Notifications | Enable and grant permission, capture | File-saved notification |
 | Preferences | Change settings, quit, reopen | Settings persisted |
 | Login item | Move signed app to Applications; enable startup; log out/in | App launches; approval may be required |
-| Multi-monitor | Try region, window and main display modes | Record behavior by hardware; full display is main only |
+| Multi-monitor | Put the pointer on each display in turn, including its menu bar, then use the full-screen shortcut and the menu; also try region and window | The display under the pointer is captured, with thumbnail on it; record behavior by hardware |
+| Updates | Choose Check for Updates in the menu | Installed version shown in the menu; latest GitHub release opens in the browser |
 | Release signature | Run `codesign -d --entitlements - QuickCapture.app` on the Release build | No `com.apple.security.get-task-allow` entitlement |
 | Revert | Quit QuickCapture and re-enable system screenshot shortcuts | Apple's capture behavior restored |
 

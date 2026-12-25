@@ -2,6 +2,26 @@ import AppKit
 import CoreGraphics
 import Foundation
 
+extension NSScreen {
+    /// NSMouseInRect also accepts the topmost row, where the pointer rests in the menu bar.
+    static var underPointer: NSScreen? {
+        let pointer = NSEvent.mouseLocation
+        return screens.first { NSMouseInRect(pointer, $0.frame, false) }
+    }
+
+    /// screencapture numbers displays from 1, the main one first, like the active display list.
+    static var captureArgumentsUnderPointer: [String] {
+        let key = NSDeviceDescriptionKey("NSScreenNumber")
+        guard let number = underPointer?.deviceDescription[key] as? NSNumber,
+              number.uint32Value != CGMainDisplayID() else { return ["-m"] }
+        var displays = [CGDirectDisplayID](repeating: 0, count: 32)
+        var count: UInt32 = 0
+        guard CGGetActiveDisplayList(UInt32(displays.count), &displays, &count) == .success,
+              let index = displays.prefix(Int(count)).firstIndex(of: number.uint32Value) else { return ["-m"] }
+        return ["-D", String(index + 1)]
+    }
+}
+
 /// Uses Apple's native interactive selection UI. In clipboard mode, screencapture
 /// itself publishes the image before our asynchronous file encoder is ever invoked.
 final class CaptureService {

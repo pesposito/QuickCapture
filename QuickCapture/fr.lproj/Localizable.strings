@@ -1,4 +1,4 @@
-"Capture Main Display" = "Capturer l’écran principal";
+"Capture Screen" = "Capturer l’écran";
 "Capture Area" = "Capturer une zone";
 "Capture Window" = "Capturer une fenêtre";
 "Complete required shortcut setup…" = "Terminer la configuration des raccourcis…";
@@ -10,6 +10,7 @@
 "Shortcut Setup…" = "Configuration des raccourcis…";
 "Settings…" = "Réglages…";
 "About QuickCapture" = "À propos de QuickCapture";
+"Check for Updates (v%@)…" = "Vérifier les mises à jour (v%@)…";
 "Quit QuickCapture" = "Quitter QuickCapture";
 "QuickCapture Settings" = "Réglages de QuickCapture";
 "Cancel QuickCapture installation?" = "Annuler l’installation de QuickCapture ?";

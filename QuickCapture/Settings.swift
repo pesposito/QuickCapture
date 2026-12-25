@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Combine
 import Carbon.HIToolbox
@@ -7,7 +8,7 @@ enum CaptureMode: UInt32, CaseIterable {
 
     var title: String {
         switch self {
-        case .fullScreen: return L("Capture Main Display")
+        case .fullScreen: return L("Capture Screen")
         case .region: return L("Capture Area")
         case .window: return L("Capture Window")
         }
@@ -15,7 +16,7 @@ enum CaptureMode: UInt32, CaseIterable {
 
     var arguments: [String] {
         switch self {
-        case .fullScreen: return ["-m"]
+        case .fullScreen: return NSScreen.captureArgumentsUnderPointer
         case .region: return ["-i"]
         case .window: return ["-i", "-w"]
         }

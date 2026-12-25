@@ -16,8 +16,7 @@ final class ThumbnailController {
 
     func show(_ file: URL) {
         dismiss()
-        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) })
-                ?? NSScreen.main else { return }
+        guard let screen = NSScreen.underPointer ?? NSScreen.main else { return }
         let current = generation
         let scale = screen.backingScaleFactor
         queue.async { [weak self] in

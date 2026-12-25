@@ -6,9 +6,9 @@
 
 **Le presse-papiers d’abord. L’enregistrement ensuite.**
 
-QuickCapture est une petite application native pour la barre de menus de macOS. Elle capture une zone, une fenêtre ou l’écran principal, copie immédiatement l’image avec l’outil de capture d’Apple, puis l’enregistre si vous le souhaitez en arrière-plan.
+QuickCapture est une petite application native pour la barre de menus de macOS. Elle capture une zone, une fenêtre ou l’écran entier, copie immédiatement l’image avec l’outil de capture d’Apple, puis l’enregistre si vous le souhaitez en arrière-plan.
 
-**Version 0.1.6 — nouvelle icône.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
+**Version 0.1.7 — capture de l’écran où se trouve la souris, et accès aux mises à jour depuis le menu.** macOS 13 Ventura ou version ultérieure, code prévu pour Apple Silicon et Intel. Aucune dépendance tierce, aucune télémétrie, aucun accès réseau.
 
 ## Pourquoi QuickCapture ?
 
@@ -73,12 +73,13 @@ QuickCapture est disponible en français et en anglais. Par défaut, l’app sui
 
 ## Fonctionnalités
 
-- Sélection native d’une zone ou d’une fenêtre, et capture de l’écran principal **uniquement** pour le plein écran.
+- Sélection native d’une zone ou d’une fenêtre, et capture en plein écran de l’écran où se trouve la souris.
 - Copie prioritaire dans le presse-papiers ; l’enregistrement JPEG ou PNG se fait séparément.
 - Copie seule, enregistrement seul, ou les deux.
 - Format, qualité JPEG et dossier de destination configurables. Le dossier par défaut est `~/Screenshot` s’il existe, sinon `~/Pictures/QuickCapture`.
 - Raccourcis globaux personnalisables (chiffres et F1 à F12), avec détection des conflits. Aucune écoute du clavier ni surveillance du presse-papiers.
 - Vignette en bas à droite après chaque capture enregistrée : un clic l’ouvre dans Aperçu pour la modifier, et elle peut être glissée dans une autre app. Un clic droit propose aussi de la copier ou de l’afficher dans le Finder. Elle disparaît après 5 secondes et peut être désactivée dans les réglages. Une image modifiée dans Aperçu n’est pas recopiée automatiquement dans le presse-papiers.
+- **Vérifier les mises à jour** dans le menu : ouvre la dernière version sur GitHub dans votre navigateur. L’app ne se connecte pas elle-même à Internet.
 - Notifications et lancement à l’ouverture de session facultatifs.
 
 Pendant la sélection d’une zone, la barre d’espace permet de choisir une fenêtre. Rouvrir le guide de configuration conserve vos raccourcis personnalisés.
@@ -121,7 +122,7 @@ tccutil reset ScreenCapture org.quickcapture.app
 
 L’app lance `/usr/sbin/screencapture -c`, qui écrit lui-même l’image dans le presse-papiers. QuickCapture vérifie ensuite que le presse-papiers a changé, récupère l’image et l’enregistre en arrière-plan. Vous pouvez donc coller pendant l’enregistrement. Lorsque la copie est désactivée, un fichier PNG temporaire est utilisé, puis supprimé.
 
-macOS ne permet pas de prouver que l’image du presse-papiers vient bien de la capture : si une autre app le modifie exactement au même moment, le fichier enregistré peut être incorrect ou absent. Le comportement avec plusieurs écrans reste à tester.
+macOS ne permet pas de prouver que l’image du presse-papiers vient bien de la capture : si une autre app le modifie exactement au même moment, le fichier enregistré peut être incorrect ou absent. La capture en plein écran a été testée sur un Mac avec plusieurs écrans ; les autres configurations restent à vérifier.
 
 ## Compiler le projet
 
@@ -166,9 +167,9 @@ Licence MIT.
 
 **Clipboard first. Save second.**
 
-A small, native macOS menu bar app that extends the usual screenshot workflow: capture an area, window or the main display, copy immediately using Apple's own capture utility, then optionally save the captured image in the background.
+A small, native macOS menu bar app that extends the usual screenshot workflow: capture an area, window or a full display, copy immediately using Apple's own capture utility, then optionally save the captured image in the background.
 
-**Version 0.1.6 — new app icon.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
+**Version 0.1.7 — captures the display under the pointer, and update link in the menu.** macOS 13 Ventura or later; Apple Silicon and Intel source support; Xcode 15 or later recommended. No third-party dependencies, telemetry or network access.
 
 ## Why QuickCapture?
 
@@ -284,7 +285,8 @@ QuickCapture is available in French and English. By default it follows the syste
 
 ## Features
 
-- Native area/window selection; main-display capture. Full-screen means **main monitor only** in 0.1.x.
+- Native area/window selection; full-screen capture of the display under the pointer.
+- **Check for Updates** in the menu opens the latest GitHub release in your browser. The app itself never connects to the network.
 - Clipboard-first mode, default enabled. JPEG/PNG writes happen on a separate serial queue.
 - Copy only, save only, or both; format, JPEG quality and destination settings.
 - Thumbnail in the bottom-right corner after each saved capture: click to edit it in Preview, drag it into another app, or use the secondary click to copy it or show it in Finder. It disappears after 5 seconds and can be turned off in Settings. An image edited in Preview is not copied back to the clipboard automatically.
@@ -298,7 +300,7 @@ The app starts `/usr/sbin/screencapture -c` with the appropriate capture flags. 
 
 When copying is disabled, the tool uses a unique temporary PNG file, then saves the requested format and removes the temporary file. Captures are serialized until bytes are obtained; saves can finish in the background. Image file names include date, time and millisecond resolution. JPEG quality applies to the saved file, not to the native clipboard image.
 
-Limitations: the clipboard path relies on the system tool and on reading the pasteboard immediately after the child exits. macOS does not provide ownership information here that proves the image originated from our capture; if another app changes the image clipboard at exactly that time, the save may be incorrect or skipped. The file write itself does not delay clipboard publication. The full-screen mode selects the main display only; multi-display region behavior is native and must be tested. The app does not reproduce HDR-specific workflows or native screenshot metadata. Global shortcuts may be unavailable to apps even after disabling conflicting system actions.
+Limitations: the clipboard path relies on the system tool and on reading the pasteboard immediately after the child exits. macOS does not provide ownership information here that proves the image originated from our capture; if another app changes the image clipboard at exactly that time, the save may be incorrect or skipped. The file write itself does not delay clipboard publication. The full-screen mode captures one display, the one under the pointer; it was tested on one multi-display Mac, and other setups remain to be checked. The app does not reproduce HDR-specific workflows or native screenshot metadata. Global shortcuts may be unavailable to apps even after disabling conflicting system actions.
 
 ## Manual acceptance tests
 

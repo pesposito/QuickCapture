@@ -95,6 +95,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.addItem(.separator())
         _ = add(menu, L("Shortcut Setup…"), #selector(showShortcutSetup))
         _ = add(menu, L("Settings…"), #selector(showSettings))
+        _ = add(menu, L("Check for Updates (v%@)…", version), #selector(checkForUpdates))
         _ = add(menu, L("About QuickCapture"), #selector(about))
         _ = add(menu, L("Quit QuickCapture"), #selector(quit))
     }
@@ -155,6 +156,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             NSWorkspace.shared.open(folder)
         } catch { showError(error) }
+    }
+
+    private var version: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
+    }
+
+    /// Opens the page in the browser. QuickCapture itself never connects to the network.
+    @objc private func checkForUpdates() {
+        guard let page = URL(string: "https://github.com/pesposito/QuickCapture/releases/latest") else { return }
+        NSWorkspace.shared.open(page)
     }
 
     @objc private func about() {
