@@ -304,7 +304,7 @@ Limitations: the clipboard path relies on the system tool and on reading the pas
 
 ## Manual acceptance tests
 
-See [TESTING.md](TESTING.md). The included GitHub Actions workflow builds Debug and Release on a macOS runner. It does not claim that interactive capture or TCC permissions are tested by CI.
+See [TESTING.md](TESTING.md).
 
 ## Distribution
 

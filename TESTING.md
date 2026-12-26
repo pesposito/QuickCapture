@@ -40,4 +40,4 @@ Status: partially executed. The core capture workflow (menu and global shortcuts
 | Release signature | Run `codesign -d --entitlements - QuickCapture.app` on the Release build | No `com.apple.security.get-task-allow` entitlement |
 | Revert | Quit QuickCapture and re-enable system screenshot shortcuts | Apple's capture behavior restored |
 
-If a test fails, capture the Xcode console output and note macOS and Xcode versions. Interactive UI and permissions cannot be validated by a headless CI build.
+If a test fails, capture the Xcode console output and note macOS and Xcode versions.
